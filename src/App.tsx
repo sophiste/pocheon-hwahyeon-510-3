@@ -15,7 +15,9 @@ import { CameraPreset, ViewMode, ViewerConfig } from './types/architecture';
 
 const INITIAL_CONFIG: ViewerConfig = {
   northAngleDeg: 0,
-  structure: 'option2',
+  archStyle: 'ando',
+  structure: 'option1',
+  ecoHeating: 'solarHybrid',
   conversionPyeong: 135,
   neighborSide: 'west',
   nongmakPos: { x: -7.2, z: -2.5 },
@@ -43,7 +45,9 @@ export const App: React.FC = () => {
     config.structure,
     config.conversionPyeong,
     config.hasAttic,
-    budgetState
+    budgetState,
+    config.archStyle,
+    config.ecoHeating
   );
 
   const updateConfig = (patch: Partial<ViewerConfig>) => {

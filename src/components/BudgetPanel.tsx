@@ -46,7 +46,9 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     config.structure,
     config.conversionPyeong,
     config.hasAttic,
-    budgetState
+    budgetState,
+    config.archStyle,
+    config.ecoHeating
   );
 
   const handleToggleItem = (itemId: string) => {

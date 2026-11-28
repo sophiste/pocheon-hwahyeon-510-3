@@ -1,4 +1,89 @@
-import { RoomSpec, SitePoint, StructuralOption } from '../types/architecture';
+import {
+  ArchitectureStyle,
+  EcoHeatingOption,
+  RoomSpec,
+  SitePoint,
+  StructuralOption,
+} from '../types/architecture';
+
+export const ARCH_STYLE_SPECS: Record<
+  ArchitectureStyle,
+  {
+    shortLabel: string;
+    title: string;
+    architectRef: string;
+    rainSnowRating: string;
+    costDeltaMan: number;
+    summary: string;
+    highlights: string[];
+  }
+> = {
+  ando: {
+    shortLabel: '안도 모던',
+    title: '안도 다다오 모던 평지붕 + 수공간',
+    architectRef: '참고 건축가: 안도 다다오(Tadao Ando) · 최욱',
+    rainSnowRating: '평지붕 방수·드레인 정기 관리 필요',
+    costDeltaMan: 0,
+    summary: '노출 콘크리트 수평 처마(1.15m)와 상부 천창, 수면 반사로 갤러리 같은 공간감을 연출합니다.',
+    highlights: [
+      '군더더기 없는 수평 라인과 압도적인 모던 외관',
+      '수공간과 대형 픽스창으로 운악산 차경 극대화',
+    ],
+  },
+  hanokModern: {
+    shortLabel: '한국 처마',
+    title: '현대 한국식 깊은 처마(1.45m) + 툇마루',
+    architectRef: '참고 건축가: 조정구(구가도시건축) · 승효상(이로재) · 황두진',
+    rainSnowRating: '운악산 집중호우·폭설 배수 최상 (누수 리스크 최소)',
+    costDeltaMan: -1400,
+    summary: '박공 경사지붕과 1.45m 깊은 목재 처마·툇마루로 비 오는 날에도 창문을 열고 산을 바라볼 수 있습니다.',
+    highlights: [
+      '비가 들이치지 않는 깊은 처마 아래 툇마루·차담 공간',
+      '평지붕 대비 방수·유지관리 부담 적고 어르신께 가장 편안한 정서',
+    ],
+  },
+  passiveShed: {
+    shortLabel: '패시브+태양광',
+    title: '친환경 패시브 외쪽지붕 + 고측창 + 태양광',
+    architectRef: '참고 컨셉: 한국형 패시브하우스 · 친환경 저에너지 주택',
+    rainSnowRating: '단일 경사 배수 우수 + 지붕 천창 없어 누수 0%',
+    costDeltaMan: -1800,
+    summary: '남향 단일 경사지붕에 3kW 태양광을 얹고, 북측 높은 벽 상단에 고측창을 두어 채광과 난방비 절감을 극대화합니다.',
+    highlights: [
+      '지붕을 뚫지 않는 고측창(Clerestory)으로 공사비 절감 & 누수 차단',
+      '남향 경사 지붕 각도가 태양광 발전 효율에 최적화',
+    ],
+  },
+};
+
+export const ECO_HEATING_SPECS: Record<
+  EcoHeatingOption,
+  {
+    label: string;
+    costDeltaMan: number;
+    winterMonthlyBill: string;
+    summary: string;
+  }
+> = {
+  boiler: {
+    label: '일반 보일러 (기름/LPG)',
+    costDeltaMan: 0,
+    winterMonthlyBill: '월 약 35 ~ 50만 원 (포천 한파 기준)',
+    summary: '초기 설치비는 기본 포함이지만, 포천 영하 15℃ 혹한기에는 연료비 부담이 큽니다.',
+  },
+  geothermal: {
+    label: '지열 히트펌프 (정부 보조)',
+    costDeltaMan: 650,
+    winterMonthlyBill: '월 약 10 ~ 16만 원 (약 65% 절감)',
+    summary: '땅속 일정 온도(15℃)를 이용해 사계절 냉·난방. 국비·지자체 보조금 적용 시 자부담 약 600~700만 원대.',
+  },
+  solarHybrid: {
+    label: '태양광 3kW + 전열교환기',
+    costDeltaMan: 480,
+    winterMonthlyBill: '월 약 15 ~ 22만 원 (약 50% 절감)',
+    summary: '정부 지원 태양광(자부담 약 130만) + 폐열회수 환기장치(전열교환기)로 실내 열손실을 최소화.',
+  },
+};
 
 export const PYEONG_TO_SQM = 3.305785;
 

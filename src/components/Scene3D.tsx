@@ -24,17 +24,41 @@ interface Scene3DProps {
   cameraTrigger: number;
 }
 
+/** Transform house-local point (lx in [-7.1,+7.1], lz in [-3.4,+3.4]) to world [x, y, z] */
+function houseLocalToWorld(lx: number, ly: number, lz: number): [number, number, number] {
+  const cos = Math.cos(HOUSE_ROTATION_RAD);
+  const sin = Math.sin(HOUSE_ROTATION_RAD);
+  const wx = HOUSE_CENTER.x + lx * cos - lz * sin;
+  const wz = HOUSE_CENTER.z + lx * sin + lz * cos;
+  return [wx, ly, wz];
+}
+
 const CAMERA_PRESETS: Record<
   CameraPreset,
   { pos: [number, number, number]; target: [number, number, number] }
 > = {
-  hero: { pos: [22, 16, 12], target: [-1, 1.5, -12] },
-  entry: { pos: [12, 3.8, -32], target: [2, 1.8, -14] },
-  garden: { pos: [6, 3.6, 5.0], target: [-2, 1.8, -15] },
-  eastWall: { pos: [-22, 8.5, -26], target: [-2, 2.0, -15] },
+  hero: { pos: [22, 16, 12], target: [-2, 1.5, -13] },
+  entry: { pos: [12, 3.8, -32], target: [1, 1.8, -14] },
+  garden: { pos: [6, 3.6, 5.0], target: [-2.5, 1.8, -15] },
+  eastWall: { pos: [-22, 8.5, -26], target: [-2.5, 2.0, -15] },
   top: { pos: [0, 58, 6], target: [0, 0, -2] },
-  interior: { pos: [-1.0, 1.8, -15.8], target: [7.0, 1.5, 8.0] },
-  attic: { pos: [-3.2, 4.7, -16.5], target: [0.5, 8.8, -7.0] },
+  // True eye-level (1.45m) indoor-looking-out views!
+  livingView: {
+    pos: houseLocalToWorld(1.8, 1.48, 0.2),
+    target: houseLocalToWorld(2.2, 1.42, 48.0),
+  },
+  masterView: {
+    pos: houseLocalToWorld(-5.4, 1.45, 0.5),
+    target: houseLocalToWorld(-4.6, 1.4, 42.0),
+  },
+  kitchenView: {
+    pos: houseLocalToWorld(2.0, 1.58, -2.0),
+    target: houseLocalToWorld(1.8, 1.35, 24.0),
+  },
+  attic: {
+    pos: houseLocalToWorld(-1.5, 4.55, -1.0),
+    target: houseLocalToWorld(-1.2, 8.8, 7.0),
+  },
 };
 
 export const Scene3D: React.FC<Scene3DProps> = ({
@@ -837,7 +861,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     sunroomPost.position.set(ox + hw - 0.08, 0.24 + H / 2, oz + hd - 0.08);
     houseDynamicGroup.add(sunroomPost);
 
-    // Interior Partitions & Furniture
+    // Interior Partitions WITH REAL DOOR OPENINGS (so you can see room-to-room flow & doors in 3D!)
     const partMat = isOpt2
       ? materials.oakInterior
       : new THREE.MeshStandardMaterial({ color: '#ece8e1', roughness: 0.88 });
@@ -847,11 +871,29 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       m.castShadow = true;
       houseDynamicGroup.add(m);
     };
-    addPartition(3.15, 0.35, 0.14, 6.2);
-    addPartition(0.4, 2.55, 2.75, 0.14);
-    addPartition(6.35, 0.35, 0.14, 2.6);
+    const addDoorHeader = (x: number, z: number, w: number, d: number) => {
+      const topH = H - 2.25;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, topH, d), partMat);
+      m.position.set(ox + x + w / 2, 0.24 + 2.1 + topH / 2, oz + z + d / 2);
+      houseDynamicGroup.add(m);
+    };
+    // Master / Utility+Guest divider with 0.95m Master Door opening at z: 2.75~3.70
+    addPartition(3.15, 0.35, 0.14, 2.4);
+    addDoorHeader(3.15, 2.75, 0.14, 0.95);
+    addPartition(3.15, 3.7, 0.14, 2.85);
+    // Master / Dress+Bath divider with 0.85m door opening at x: 1.0~1.85
+    addPartition(0.4, 2.55, 0.6, 0.14);
+    addDoorHeader(1.0, 2.55, 0.85, 0.14);
+    addPartition(1.85, 2.55, 1.3, 0.14);
+    // Utility / Kitchen divider with 0.9m door opening at z: 1.15~2.05
+    addPartition(6.35, 0.35, 0.14, 0.8);
+    addDoorHeader(6.35, 1.15, 0.14, 0.9);
+    addPartition(6.35, 2.05, 0.14, 0.85);
+    // Guest / Living divider (open gallery corridor at z: 2.1~3.2)
     addPartition(6.35, 3.3, 0.14, 3.2);
-    addPartition(12.15, 0.35, 0.14, 2.2);
+    // Kitchen / Public bath divider with 0.8m door opening at z: 1.55~2.35
+    addPartition(12.15, 0.35, 0.14, 1.2);
+    addDoorHeader(12.15, 1.55, 0.14, 0.8);
 
     const furnWood = new THREE.MeshStandardMaterial({ color: '#8f6b47', roughness: 0.7 });
     const furnFabric = new THREE.MeshStandardMaterial({ color: '#d8d2c7', roughness: 0.9 });
@@ -873,30 +915,90 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     bed.position.set(ox + 1.45, 0.52, oz + 4.5);
     houseDynamicGroup.add(bed);
 
-    // Main Roof Slab + 1.15m South Cantilever Eave + North Skylight
+    // 3 ARCHITECTURAL ROOF STYLES: Ando Flat / Korean Modern Deep-Eave Gable / Passive Shed + Solar!
     const roofW = hw + HOUSE_SIZE.eaveOverhangOther * 2;
     const roofThick = HOUSE_SIZE.roofThickness;
     const roofY = 0.24 + H + roofThick / 2;
 
-    const roofNorth = new THREE.Mesh(new THREE.BoxGeometry(roofW, roofThick, 0.95), accentConcreteMat);
-    roofNorth.position.set(0, roofY, oz - 0.35 + 0.475);
-    roofNorth.castShadow = true;
-    roofGroup.add(roofNorth);
+    if (config.archStyle === 'ando') {
+      const roofNorth = new THREE.Mesh(new THREE.BoxGeometry(roofW, roofThick, 0.95), accentConcreteMat);
+      roofNorth.position.set(0, roofY, oz - 0.35 + 0.475);
+      roofNorth.castShadow = true;
+      roofGroup.add(roofNorth);
 
-    const skylight = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.14, 0.5), materials.glass);
-    skylight.position.set(ox + 7.5, roofY + 0.08, oz + 0.85);
-    roofGroup.add(skylight);
+      const skylight = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.14, 0.5), materials.glass);
+      skylight.position.set(ox + 7.5, roofY + 0.08, oz + 0.85);
+      roofGroup.add(skylight);
 
-    const mainRoofDepth = hd + HOUSE_SIZE.eaveOverhangSouth - 0.75;
-    const roofMain = new THREE.Mesh(new THREE.BoxGeometry(roofW, roofThick, mainRoofDepth), accentConcreteMat);
-    roofMain.position.set(0, roofY, oz + 1.1 + mainRoofDepth / 2);
-    roofMain.castShadow = true;
-    roofMain.receiveShadow = true;
-    roofGroup.add(roofMain);
+      const mainRoofDepth = hd + HOUSE_SIZE.eaveOverhangSouth - 0.75;
+      const roofMain = new THREE.Mesh(new THREE.BoxGeometry(roofW, roofThick, mainRoofDepth), accentConcreteMat);
+      roofMain.position.set(0, roofY, oz + 1.1 + mainRoofDepth / 2);
+      roofMain.castShadow = true;
+      roofMain.receiveShadow = true;
+      roofGroup.add(roofMain);
 
-    const soffit = new THREE.Mesh(new THREE.BoxGeometry(roofW - 0.16, 0.04, 1.35), materials.oakInterior);
-    soffit.position.set(0, roofY - roofThick / 2 - 0.01, oz + hd + 0.52);
-    roofGroup.add(soffit);
+      const soffit = new THREE.Mesh(new THREE.BoxGeometry(roofW - 0.16, 0.04, 1.35), materials.oakInterior);
+      soffit.position.set(0, roofY - roofThick / 2 - 0.01, oz + hd + 0.52);
+      roofGroup.add(soffit);
+    } else if (config.archStyle === 'hanokModern') {
+      // Korean Traditional-Inspired Modern Gable Roof with 1.45m deep overhanging wooden eaves & rafters (처마/서까래)
+      const hanokTileMat = new THREE.MeshStandardMaterial({ color: '#374151', roughness: 0.62, metalness: 0.22 });
+      const gableD = hd + 2.35; // 1.45m South eave + 0.9m North eave!
+      const gableW = hw + 1.5;
+      const peakH = 1.95;
+
+      const gShape = new THREE.Shape();
+      gShape.moveTo(-gableD / 2, 0);
+      gShape.lineTo(gableD / 2, 0);
+      gShape.lineTo(0, peakH);
+      gShape.closePath();
+      const gGeom = new THREE.ExtrudeGeometry(gShape, { depth: gableW, bevelEnabled: false });
+      gGeom.translate(0, 0.24 + H - 0.05, -gableW / 2);
+      gGeom.rotateY(Math.PI / 2);
+      const hanokRoof = new THREE.Mesh(gGeom, hanokTileMat);
+      hanokRoof.position.z = 0.28; // shifted South for deeper 1.45m South rain/sun eave!
+      hanokRoof.castShadow = true;
+      hanokRoof.receiveShadow = true;
+      roofGroup.add(hanokRoof);
+
+      // Warm exposed wooden rafter underside (처마 목재 서까래 + 툇마루 데크)
+      const rafterMat = new THREE.MeshStandardMaterial({ color: '#a1754c', roughness: 0.72 });
+      for (let i = -7; i <= 7; i++) {
+        const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 1.55), rafterMat);
+        rafter.position.set(i * 0.98, 0.24 + H - 0.06, oz + hd + 0.72);
+        roofGroup.add(rafter);
+      }
+      // Warm wooden Toenmaru (툇마루) porch deck along South facade
+      const toenmaru = new THREE.Mesh(new THREE.BoxGeometry(hw + 0.3, 0.14, 1.4), materials.oakInterior);
+      toenmaru.position.set(0, 0.22, oz + hd + 0.7);
+      toenmaru.receiveShadow = true;
+      houseDynamicGroup.add(toenmaru);
+    } else {
+      // Passive Shed Roof (외쪽지붕) tilted toward South + North Clerestory High Windows + 3kW Rooftop Solar Panels!
+      const shedSlope = 0.21; // ~12 deg optimal rain/snow runoff & solar tilt
+      const shedRoofMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.5, metalness: 0.35 });
+      const shedDepth = hd + 1.85;
+      const shedRoof = new THREE.Mesh(new THREE.BoxGeometry(roofW + 0.4, 0.28, shedDepth), shedRoofMat);
+      shedRoof.position.set(0, 0.24 + H + 0.85, 0.35);
+      shedRoof.rotation.x = shedSlope;
+      shedRoof.castShadow = true;
+      shedRoof.receiveShadow = true;
+      roofGroup.add(shedRoof);
+
+      // High North Clerestory glass band (고측창 — zero roof penetration, zero leak risk!)
+      const clerestory = new THREE.Mesh(new THREE.BoxGeometry(hw - 0.6, 1.15, 0.12), materials.glass);
+      clerestory.position.set(0, 0.24 + H + 0.75, oz + 0.22);
+      roofGroup.add(clerestory);
+
+      // 3kW Rooftop Solar Panel Array (6 panels on South-facing roof slope)
+      const solarMat = new THREE.MeshStandardMaterial({ color: '#1e3a5f', roughness: 0.18, metalness: 0.7 });
+      for (let c = 0; c < 6; c++) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.06, 2.2), solarMat);
+        panel.position.set(-4.8 + c * 1.92, 0.24 + H + 0.84, 1.15);
+        panel.rotation.x = shedSlope;
+        roofGroup.add(panel);
+      }
+    }
 
     // Optional Starry-Sky Attic Pavilion (5.5평, 15° sloped skylight)
     const atticX = ox + 5.6;
@@ -947,7 +1049,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     starFrameBar.position.set(atticX, atticBaseY + atticH + 0.05, atticZ);
     starFrameBar.rotation.x = slopeAngle;
     atticGroup.add(starFrameBar);
-  }, [config.structure]);
+  }, [config.structure, config.archStyle]);
 
   useEffect(() => {
     const objs = sceneObjectsRef.current;

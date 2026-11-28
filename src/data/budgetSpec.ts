@@ -1,5 +1,15 @@
-import { BudgetGrade, StructuralOption } from '../types/architecture';
-import { PYEONG_TO_SQM, SITE_TOTAL_PYEONG } from './siteSpec';
+import {
+  ArchitectureStyle,
+  BudgetGrade,
+  EcoHeatingOption,
+  StructuralOption,
+} from '../types/architecture';
+import {
+  ARCH_STYLE_SPECS,
+  ECO_HEATING_SPECS,
+  PYEONG_TO_SQM,
+  SITE_TOTAL_PYEONG,
+} from './siteSpec';
 
 export interface BudgetItem {
   id: string;
@@ -50,7 +60,9 @@ export function calculateBudget(
   structure: StructuralOption,
   conversionPyeong: number,
   hasAttic: boolean,
-  b: BudgetToggleState
+  b: BudgetToggleState,
+  archStyle: ArchitectureStyle = 'ando',
+  ecoHeating: EcoHeatingOption = 'solarHybrid'
 ): {
   items: BudgetItem[];
   totalMan: number;
@@ -65,7 +77,9 @@ export function calculateBudget(
 
   // Base cost per pyeong (만원)
   const basePerPyeong = structure === 'option1' ? 810 : 1050;
-  const mainHouseMan = Math.round(HOUSE_PYEONG * basePerPyeong * m);
+  const styleDelta = ARCH_STYLE_SPECS[archStyle].costDeltaMan;
+  const mainHouseMan = Math.round(HOUSE_PYEONG * basePerPyeong * m) + styleDelta;
+  const ecoSpec = ECO_HEATING_SPECS[ecoHeating];
 
   // Farmland conversion fee (농지보전부담금): approx 2.4만원/㎡ (포천 화현면 전 공시지가 30% 추정치)
   const conversionSqm = conversionPyeong * PYEONG_TO_SQM;
@@ -85,11 +99,21 @@ export function calculateBudget(
         structure === 'option1'
           ? '본채 신축 공사 (1안: 경량목구조 + 콘크리트 포인트)'
           : '본채 신축 공사 (2안: RC 제치장 노출 콘크리트 + 실내 원목)',
-      unitNote: `${HOUSE_PYEONG}평 × 평당 약 ${Math.round(basePerPyeong * m).toLocaleString()}만 원`,
+      unitNote: `${HOUSE_PYEONG}평 × 평당 약 ${Math.round(basePerPyeong * m).toLocaleString()}만 원 (${ARCH_STYLE_SPECS[archStyle].shortLabel} 지붕 반영 ${styleDelta === 0 ? '기준' : `${styleDelta.toLocaleString()}만`})`,
       amountMan: mainHouseMan,
       enabled: true,
       optional: false,
-      tip: '기초, 골조, 단열, 지붕, 내·외장, 설비·전기·난방 기본 포함',
+      tip: ARCH_STYLE_SPECS[archStyle].rainSnowRating,
+    },
+    {
+      id: 'eco-heating',
+      category: 'option',
+      name: `친환경 난방 시스템: ${ecoSpec.label}`,
+      unitNote: `포천 한파 예상 난방비: ${ecoSpec.winterMonthlyBill}`,
+      amountMan: ecoSpec.costDeltaMan,
+      enabled: ecoSpec.costDeltaMan > 0,
+      optional: false,
+      tip: ecoSpec.summary,
     },
     {
       id: 'attic-stargazing',

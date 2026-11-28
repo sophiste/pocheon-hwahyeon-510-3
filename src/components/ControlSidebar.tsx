@@ -16,6 +16,8 @@ import {
   Info,
 } from 'lucide-react';
 import {
+  ARCH_STYLE_SPECS,
+  ECO_HEATING_SPECS,
   ROOMS,
   SEASON_SOLAR_DATA,
   SITE_TOTAL_PYEONG,
@@ -23,7 +25,9 @@ import {
   computeSunPosition,
 } from '../data/siteSpec';
 import {
+  ArchitectureStyle,
   CameraPreset,
+  EcoHeatingOption,
   SeasonPreset,
   ViewerConfig,
 } from '../types/architecture';
@@ -39,11 +43,14 @@ interface ControlSidebarProps {
 
 const CAMERA_BUTTONS: { id: CameraPreset; label: string }[] = [
   { id: 'hero', label: '전체 조감' },
-  { id: 'entry', label: '남측 진입로' },
+  { id: 'entry', label: '진입 시퀀스' },
   { id: 'garden', label: '수공간·남향' },
+  { id: 'livingView', label: '거실→운악산' },
+  { id: 'masterView', label: '안방→숲·마당' },
+  { id: 'kitchenView', label: '주방→거실뷰' },
   { id: 'eastWall', label: '서측 차폐벽' },
-  { id: 'interior', label: '거실 차경' },
   { id: 'attic', label: '다락 별하늘' },
+  { id: 'top', label: '배치 탑뷰' },
 ];
 
 export const ControlSidebar: React.FC<ControlSidebarProps> = ({
@@ -66,12 +73,37 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
   return (
     <aside className="sidebar">
-      {/* 1. Structural Option + Starry Attic Toggle */}
+      {/* 1. Architectural Style, Structure & Eco Heating Comparison */}
       <section className="panel-section">
         <div className="section-header">
           <Building2 size={15} />
-          <h3>구조 · 별자리 다락방 옵션</h3>
+          <h3>건축 스타일 · 구조 · 친환경 난방 비교</h3>
         </div>
+
+        <div className="segmented-control three">
+          {(['ando', 'hanokModern', 'passiveShed'] as ArchitectureStyle[]).map((st) => (
+            <button
+              key={st}
+              className={config.archStyle === st ? 'active' : ''}
+              onClick={() => onUpdateConfig({ archStyle: st })}
+            >
+              {ARCH_STYLE_SPECS[st].shortLabel}
+            </button>
+          ))}
+        </div>
+
+        <div className="spec-card">
+          <div className="spec-card-top">
+            <strong>{ARCH_STYLE_SPECS[config.archStyle].title}</strong>
+          </div>
+          <p className="spec-meta">{ARCH_STYLE_SPECS[config.archStyle].architectRef}</p>
+          <p className="spec-meta">{ARCH_STYLE_SPECS[config.archStyle].summary}</p>
+          <div className="spec-kv">
+            <span>비·눈 배수</span>
+            <strong>{ARCH_STYLE_SPECS[config.archStyle].rainSnowRating}</strong>
+          </div>
+        </div>
+
         <div className="segmented-control">
           <button
             className={config.structure === 'option1' ? 'active' : ''}
@@ -85,6 +117,32 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           >
             2안: RC 노출콘크리트
           </button>
+        </div>
+
+        <div className="control-row">
+          <div className="control-label">
+            <span>친환경 난방 방식 (포천 -15℃ 대응)</span>
+          </div>
+          <div className="segmented-control three">
+            {(
+              [
+                { id: 'boiler', label: '일반 보일러' },
+                { id: 'solarHybrid', label: '태양광+환기' },
+                { id: 'geothermal', label: '지열 히트펌프' },
+              ] as { id: EcoHeatingOption; label: string }[]
+            ).map((h) => (
+              <button
+                key={h.id}
+                className={config.ecoHeating === h.id ? 'active' : ''}
+                onClick={() => onUpdateConfig({ ecoHeating: h.id })}
+              >
+                {h.label}
+              </button>
+            ))}
+          </div>
+          <p className="solar-note">
+            예상 겨울 난방비: <strong>{ECO_HEATING_SPECS[config.ecoHeating].winterMonthlyBill}</strong>
+          </p>
         </div>
 
         <div className="toggle-grid">

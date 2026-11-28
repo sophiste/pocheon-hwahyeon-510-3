@@ -1,5 +1,9 @@
 export type StructuralOption = 'option1' | 'option2';
 
+export type ArchitectureStyle = 'ando' | 'hanokModern' | 'passiveShed';
+
+export type EcoHeatingOption = 'boiler' | 'geothermal' | 'solarHybrid';
+
 export type ViewMode = '3d' | 'site' | 'floor' | 'split' | 'budget';
 
 export type BudgetGrade = 'economy' | 'standard' | 'premium';
@@ -12,19 +16,25 @@ export type CameraPreset =
   | 'garden'
   | 'top'
   | 'eastWall'
-  | 'interior'
+  | 'livingView'
+  | 'masterView'
+  | 'kitchenView'
   | 'attic';
 
 export interface ViewerConfig {
   /** True North rotation in degrees (0 = North is up/-Z, clockwise positive) */
   northAngleDeg: number;
+  /** Architectural roof & style comparison for family decision-making */
+  archStyle: ArchitectureStyle;
   /** Structural & exterior finish option */
   structure: StructuralOption;
+  /** Eco-friendly heating system option */
+  ecoHeating: EcoHeatingOption;
   /** Building plot conversion area in pyeong (120 ~ 150) */
   conversionPyeong: number;
-  /** Neighbor 4-story villa placement side (default: east = right side) */
+  /** Neighbor 4-story villa placement side */
   neighborSide: 'east' | 'northeast' | 'north' | 'west';
-  /** Existing nongmak (농막) position in the North farmland zone */
+  /** Existing 10-pyeong nongmak position */
   nongmakPos: { x: number; z: number };
   /** Sun simulation controls */
   season: SeasonPreset;
