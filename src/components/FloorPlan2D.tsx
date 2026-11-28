@@ -1,0 +1,352 @@
+import React from 'react';
+import { HOUSE_SIZE, ROOMS } from '../data/siteSpec';
+import { ViewerConfig } from '../types/architecture';
+
+interface FloorPlan2DProps {
+  config: ViewerConfig;
+  onSelectRoom: (roomId: string | null) => void;
+}
+
+export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }) => {
+  const W = HOUSE_SIZE.width; // 14.2m
+  const D = HOUSE_SIZE.depth; // 6.8m
+
+  return (
+    <div className="plan-canvas-wrap">
+      <div className="plan-floating-badge">
+        <span>
+          단층 29.2평 평면도 (3-Bay 남향 · 96.6㎡{config.hasAttic ? ' + 별자리 다락 5.5평' : ''})
+        </span>
+        <span className="badge-sub">
+          서측 4층 빌라 차단벽 · 북측 텃밭 보조출입 · 전 구간 단차 0mm
+        </span>
+      </div>
+
+      <svg viewBox="-2.6 -2.4 19.6 13.0" className="arch-svg">
+        <defs>
+          <pattern id="concHatch" width="0.35" height="0.35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="0.35" height="0.35" fill="#64748b" />
+            <line x1="0" y1="0" x2="0" y2="0.35" stroke="#334155" strokeWidth="0.08" />
+          </pattern>
+          <pattern id="woodWallHatch" width="0.4" height="0.4" patternUnits="userSpaceOnUse">
+            <rect width="0.4" height="0.4" fill="#9c8a72" />
+            <line x1="0" y1="0.2" x2="0.4" y2="0.2" stroke="#6e5e49" strokeWidth="0.06" />
+          </pattern>
+          <pattern id="waterMini" width="0.8" height="0.4" patternUnits="userSpaceOnUse">
+            <rect width="0.8" height="0.4" fill="#c7e2ec" />
+            <line x1="0.1" y1="0.2" x2="0.6" y2="0.2" stroke="#7fb3c6" strokeWidth="0.05" />
+          </pattern>
+        </defs>
+
+        {/* North Garden & Nongmak Connection Banner */}
+        <g>
+          <rect x={3.2} y={-1.65} width={3.2} height={1.25} fill="#e4eadc" stroke="#65a30d" strokeWidth="0.05" strokeDasharray="0.16 0.1" />
+          <text x={4.8} y={-1.1} fontSize="0.28" fontWeight="700" fill="#3f6212" textAnchor="middle">
+            ↑ 북측 넓은 텃밭 · 기존 농막 직결
+          </text>
+          <text x={4.8} y={-0.68} fontSize="0.22" fill="#4d7c0f" textAnchor="middle">
+            (다용도실 외부 보조 출입문)
+          </text>
+        </g>
+
+        {/* West 4-Story Villa Privacy Shield Banner */}
+        <text
+          x={-1.55}
+          y={D / 2}
+          fontSize="0.33"
+          fontWeight="700"
+          fill="#991b1b"
+          textAnchor="middle"
+          transform={`rotate(-90 -1.55 ${D / 2})`}
+        >
+          서측: 4층 빌라 시선·서향 차단벽 (무창)
+        </text>
+
+        {/* South Terrace, Water Basin & Barrier-Free Ramp */}
+        <rect x={0} y={D} width={W} height={1.25} fill="#e6e1d8" stroke="#9ca3af" strokeWidth="0.05" />
+        <text x={3.0} y={D + 0.72} fontSize="0.28" fill="#57534e" textAnchor="middle">
+          남측 외부 테라스 (단차 0mm · 운악산 조망)
+        </text>
+        <rect x={6.0} y={D + 1.25} width={6.0} height={1.65} fill="url(#waterMini)" stroke="#4d7e91" strokeWidth="0.06" />
+        <text x={9.0} y={D + 2.2} fontSize="0.32" fontWeight="600" fill="#1e4e61" textAnchor="middle">
+          얕은 수공간 (Water Basin · 하늘·운악산 반사)
+        </text>
+
+        {/* South-East Concrete Barrier-Free Ramp from South Entry */}
+        <g>
+          <rect
+            x={12.2}
+            y={D + 1.25}
+            width={2.0}
+            height={2.1}
+            fill={config.showBarrierFree ? '#fef3c7' : '#e2dfd9'}
+            stroke={config.showBarrierFree ? '#d97706' : '#78716c'}
+            strokeWidth="0.06"
+          />
+          <line x1={13.2} y1={D + 3.05} x2={13.2} y2={D + 1.55} stroke="#b45309" strokeWidth="0.07" />
+          <polygon points={`13.2,${D + 1.45} 12.96,${D + 1.85} 13.44,${D + 1.85}`} fill="#b45309" />
+          <text x={13.2} y={D + 2.55} fontSize="0.25" fontWeight="700" fill="#78350f" textAnchor="middle">
+            1:12 램프
+          </text>
+          <text x={13.2} y={D + 3.0} fontSize="0.2" fill="#92400e" textAnchor="middle">
+            남측 진입 연결
+          </text>
+        </g>
+
+        {/* Room Polygons (Interactive) */}
+        {ROOMS.map((room) => {
+          const isSelected = config.selectedRoomId === room.id;
+          return (
+            <g
+              key={room.id}
+              style={{ cursor: 'pointer' }}
+              onClick={() => onSelectRoom(isSelected ? null : room.id)}
+            >
+              <rect
+                x={room.x}
+                y={room.z}
+                width={room.w}
+                height={room.d}
+                fill={room.color}
+                stroke={isSelected ? '#2563eb' : '#94a3b8'}
+                strokeWidth={isSelected ? 0.14 : 0.05}
+              />
+              {isSelected && (
+                <rect
+                  x={room.x + 0.06}
+                  y={room.z + 0.06}
+                  width={room.w - 0.12}
+                  height={room.d - 0.12}
+                  fill="#3b82f6"
+                  fillOpacity="0.12"
+                  pointerEvents="none"
+                />
+              )}
+            </g>
+          );
+        })}
+
+        {/* Architectural Furniture & Fixtures */}
+        <g stroke="#64748b" strokeWidth="0.04" fill="#ffffff" fillOpacity="0.72" pointerEvents="none">
+          {/* Master Bedroom */}
+          <rect x={0.45} y={3.4} width={1.85} height={2.1} rx="0.08" />
+          <rect x={0.6} y={3.52} width={0.7} height={0.38} rx="0.06" fill="#e2e8f0" />
+          <rect x={1.45} y={3.52} width={0.7} height={0.38} rx="0.06" fill="#e2e8f0" />
+
+          {/* Dress Room & En-suite Bath */}
+          <rect x={0.22} y={0.25} width={1.25} height={0.55} fill="#cbd5e1" />
+          <rect x={1.75} y={0.25} width={1.25} height={0.9} fill="#e0f2fe" />
+          <circle cx={2.6} cy={1.85} r={0.24} />
+
+          {/* Utility / Boiler Room */}
+          <rect x={3.38} y={0.28} width={0.75} height={0.65} fill="#cbd5e1" />
+          <rect x={4.2} y={0.28} width={0.75} height={0.65} fill="#cbd5e1" />
+          <rect x={5.05} y={0.28} width={0.65} height={0.65} fill="#e2e8f0" />
+
+          {/* Guest Room / Study */}
+          <rect x={3.45} y={3.45} width={1.45} height={0.65} rx="0.05" />
+          <rect x={3.55} y={4.85} width={1.8} height={1.1} rx="0.08" />
+
+          {/* Living + Kitchen (ㄷ자형 주방) */}
+          <path
+            d="M 6.65 0.35 L 11.45 0.35 L 11.45 2.15 L 10.75 2.15 L 10.75 1.05 L 7.35 1.05 L 7.35 2.15 L 6.65 2.15 Z"
+            fill="#e2e8f0"
+            stroke="#475569"
+            strokeWidth="0.05"
+          />
+          {/* 6-Person Dining Table */}
+          <rect x={7.55} y={2.45} width={2.4} height={1.05} rx="0.08" />
+          {[7.9, 8.75, 9.6].map((cx) => (
+            <React.Fragment key={`chair-${cx}`}>
+              <rect x={cx - 0.18} y={2.18} width={0.36} height={0.2} rx="0.04" />
+              <rect x={cx - 0.18} y={3.58} width={0.36} height={0.2} rx="0.04" />
+            </React.Fragment>
+          ))}
+          {/* Living Sofa facing South Unaksan */}
+          <rect x={7.3} y={4.55} width={3.1} height={0.85} rx="0.1" />
+          <rect x={8.1} y={5.6} width={1.5} height={0.55} rx="0.06" />
+
+          {/* Public Bathroom */}
+          <rect x={12.45} y={0.28} width={0.95} height={0.8} fill="#e0f2fe" />
+          <circle cx={13.55} cy={1.65} r={0.22} />
+
+          {/* Entry Sunroom Shoe Bench & Planters */}
+          <rect x={12.4} y={2.8} width={0.55} height={1.6} fill="#cbd5e1" />
+          <circle cx={13.65} cy={6.15} r={0.25} fill="#86efac" stroke="#15803d" />
+        </g>
+
+        {/* Optional Starry Attic Fixed Stair + Overhead Loft Projection */}
+        {config.hasAttic && (
+          <g pointerEvents="none">
+            <rect
+              x={3.2}
+              y={0.4}
+              width={4.8}
+              height={3.6}
+              fill="#fef08a"
+              fillOpacity="0.22"
+              stroke="#ca8a04"
+              strokeWidth="0.09"
+              strokeDasharray="0.24 0.14"
+            />
+            {/* Fixed Storage Staircase along Guest/Living wall */}
+            <rect x={5.65} y={3.15} width={0.7} height={2.35} fill="#fde68a" stroke="#a16207" strokeWidth="0.06" />
+            {Array.from({ length: 8 }, (_, i) => (
+              <line
+                key={`step-${i}`}
+                x1={5.65}
+                y1={3.35 + i * 0.28}
+                x2={6.35}
+                y2={3.35 + i * 0.28}
+                stroke="#a16207"
+                strokeWidth="0.04"
+              />
+            ))}
+            <text x={5.6} y={1.55} fontSize="0.26" fontWeight="700" fill="#854d0e" textAnchor="middle">
+              ★ 상부 별자리 다락방 (5.5평 · 15° 경사 천창)
+            </text>
+          </g>
+        )}
+
+        {/* Exterior Structural Walls */}
+        <g>
+          {/* Thick West Privacy Wall (4-story Villa side: monolithic concrete!) */}
+          <rect
+            x={0}
+            y={0}
+            width={0.34}
+            height={D}
+            fill="url(#concHatch)"
+            stroke="#1e293b"
+            strokeWidth="0.07"
+          />
+          {/* Thick North Wind-Barrier Wall (with auxiliary door gap at utility room) */}
+          <rect
+            x={0}
+            y={0}
+            width={4.1}
+            height={0.32}
+            fill={config.structure === 'option2' ? 'url(#concHatch)' : 'url(#woodWallHatch)'}
+            stroke="#1e293b"
+            strokeWidth="0.07"
+          />
+          <rect
+            x={5.2}
+            y={0}
+            width={W - 5.2}
+            height={0.32}
+            fill={config.structure === 'option2' ? 'url(#concHatch)' : 'url(#woodWallHatch)'}
+            stroke="#1e293b"
+            strokeWidth="0.07"
+          />
+          {/* East North Wall */}
+          <rect
+            x={W - 0.26}
+            y={0}
+            width={0.26}
+            height={2.6}
+            fill={config.structure === 'option2' ? 'url(#concHatch)' : 'url(#woodWallHatch)'}
+            stroke="#1e293b"
+            strokeWidth="0.06"
+          />
+          {/* South Large System Windows (Triple Low-E) */}
+          <line x1={0.34} y1={D} x2={3.0} y2={D} stroke="#0284c7" strokeWidth="0.18" />
+          <line x1={3.4} y1={D} x2={6.1} y2={D} stroke="#0284c7" strokeWidth="0.18" />
+          <line x1={6.6} y1={D} x2={12.0} y2={D} stroke="#0284c7" strokeWidth="0.22" />
+          {/* South-East Glass Windbreak Sunroom Glazing */}
+          <line x1={12.2} y1={D} x2={W} y2={D} stroke="#0ea5e9" strokeWidth="0.18" />
+          <line x1={W} y1={2.6} x2={W} y2={D} stroke="#0ea5e9" strokeWidth="0.18" />
+        </g>
+
+        {/* North Skylight Projection Strip */}
+        <rect
+          x={3.2}
+          y={0.6}
+          width={8.6}
+          height={0.38}
+          fill="#bae6fd"
+          fillOpacity="0.45"
+          stroke="#0284c7"
+          strokeWidth="0.05"
+          strokeDasharray="0.18 0.12"
+          pointerEvents="none"
+        />
+        <text x={8.6} y={0.88} fontSize="0.23" fill="#0369a1" textAnchor="middle" fontWeight="600" pointerEvents="none">
+          상부 천창 (Skylight 자연광 벽면)
+        </text>
+
+        {/* 1.15m South Cantilever Eave Projection Line */}
+        <line
+          x1={-0.35}
+          y1={D + 1.15}
+          x2={W + 0.35}
+          y2={D + 1.15}
+          stroke="#475569"
+          strokeWidth="0.06"
+          strokeDasharray="0.28 0.18"
+        />
+        <text x={11.8} y={D + 1.05} fontSize="0.22" fill="#475569" textAnchor="end">
+          깊은 처마선 (1.15m 캔틸레버)
+        </text>
+
+        {/* Barrier-Free Zero-Threshold Route Overlay */}
+        {config.showBarrierFree && (
+          <g pointerEvents="none">
+            <path
+              d={`M 13.2 ${D + 2.0} L 13.2 4.6 L 11.4 3.8 L 6.0 2.6 L 2.2 2.6 L 2.2 3.6`}
+              fill="none"
+              stroke="#d97706"
+              strokeWidth="0.13"
+              strokeDasharray="0.26 0.14"
+            />
+            <circle cx={13.2} cy={4.6} r={0.16} fill="#f59e0b" />
+            <circle cx={11.4} cy={3.8} r={0.16} fill="#f59e0b" />
+            <circle cx={3.2} cy={2.6} r={0.16} fill="#f59e0b" />
+            <text x={9.0} y={4.25} fontSize="0.26" fontWeight="700" fill="#b45309" textAnchor="middle">
+              전 구간 단차 0mm 무장애 동선 (안전 손잡이 매립)
+            </text>
+          </g>
+        )}
+
+        {/* Room Labels */}
+        {ROOMS.map((room) => (
+          <g key={`label-${room.id}`} pointerEvents="none">
+            <text
+              x={room.x + room.w / 2}
+              y={room.z + room.d / 2 - (room.id === 'corridor' ? 0.02 : 0.12)}
+              fontSize={room.id === 'corridor' ? '0.24' : '0.32'}
+              fontWeight="700"
+              fill="#0f172a"
+              textAnchor="middle"
+            >
+              {room.name}
+            </text>
+            <text
+              x={room.x + room.w / 2}
+              y={room.z + room.d / 2 + (room.id === 'corridor' ? 0.25 : 0.3)}
+              fontSize="0.25"
+              fill="#475569"
+              textAnchor="middle"
+            >
+              {room.pyeong}평 ({room.sqm}㎡)
+            </text>
+          </g>
+        ))}
+
+        {/* Exterior Dimensions */}
+        {config.showDimensions && (
+          <g fill="#475569" stroke="#64748b" strokeWidth="0.04" fontSize="0.3">
+            <line x1={0} y1={-0.38} x2={W} y2={-0.38} />
+            <text x={10.2} y={-0.55} textAnchor="middle" stroke="none" fontWeight="600">
+              14.2m (3-Bay 남향 배치)
+            </text>
+            <line x1={-0.65} y1={0} x2={-0.65} y2={D} />
+            <text x={-0.88} y={D / 2} textAnchor="middle" stroke="none" transform={`rotate(-90 -0.88 ${D / 2})`}>
+              6.8m
+            </text>
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+};

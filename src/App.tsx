@@ -1,0 +1,166 @@
+import React, { useEffect, useState } from 'react';
+import { Box, Map, LayoutGrid, Columns } from 'lucide-react';
+import { Scene3D } from './components/Scene3D';
+import { SitePlan2D } from './components/SitePlan2D';
+import { FloorPlan2D } from './components/FloorPlan2D';
+import { ControlSidebar } from './components/ControlSidebar';
+import { CameraPreset, ViewMode, ViewerConfig } from './types/architecture';
+
+const INITIAL_CONFIG: ViewerConfig = {
+  northAngleDeg: 0,
+  structure: 'option2',
+  conversionPyeong: 135,
+  neighborSide: 'west',
+  nongmakPos: { x: -7.2, z: -2.5 },
+  season: 'winter',
+  solarHour: 13.0,
+  nightMode: false,
+  hasAttic: false,
+  showRoof: true,
+  showSightlines: true,
+  showBarrierFree: true,
+  showDimensions: true,
+  showSunRay: true,
+  selectedRoomId: 'living-kitchen',
+};
+
+export const App: React.FC = () => {
+  const [config, setConfig] = useState<ViewerConfig>(INITIAL_CONFIG);
+  const [viewMode, setViewMode] = useState<ViewMode>('split');
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('hero');
+  const [cameraTrigger, setCameraTrigger] = useState(0);
+  const [isPlayingSun, setIsPlayingSun] = useState(false);
+
+  const updateConfig = (patch: Partial<ViewerConfig>) => {
+    setConfig((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleSelectCamera = (preset: CameraPreset) => {
+    if (preset === 'attic') {
+      setConfig((prev) => ({ ...prev, hasAttic: true, nightMode: true }));
+    }
+    setCameraPreset(preset);
+    setCameraTrigger((n) => n + 1);
+    if (viewMode === 'site' || viewMode === 'floor') {
+      setViewMode('3d');
+    }
+  };
+
+  useEffect(() => {
+    if (!isPlayingSun) return;
+    const id = window.setInterval(() => {
+      setConfig((prev) => {
+        const nextHour = prev.solarHour + 0.15;
+        return { ...prev, nightMode: false, solarHour: nextHour > 18.5 ? 6.5 : Number(nextHour.toFixed(2)) };
+      });
+    }, 120);
+    return () => window.clearInterval(id);
+  }, [isPlayingSun]);
+
+  return (
+    <div className="app-shell">
+      <header className="top-bar">
+        <div className="brand">
+          <div className="brand-mark">510-3</div>
+          <div>
+            <h1>포천시 화현면 화현리 510-3 전원주택 건축 뷰어</h1>
+            <p>남향 진입 세로형 300평 · 서측 4층 빌라 차폐 · 단층 29.2평 3-Bay · 안도 다다오 컨셉</p>
+          </div>
+        </div>
+
+        <nav className="view-tabs" aria-label="뷰 모드 선택">
+          <button
+            className={viewMode === 'split' ? 'active' : ''}
+            onClick={() => setViewMode('split')}
+          >
+            <Columns size={15} />
+            <span>3D + 도면 통합</span>
+          </button>
+          <button
+            className={viewMode === '3d' ? 'active' : ''}
+            onClick={() => setViewMode('3d')}
+          >
+            <Box size={15} />
+            <span>3D 매스·일조</span>
+          </button>
+          <button
+            className={viewMode === 'site' ? 'active' : ''}
+            onClick={() => setViewMode('site')}
+          >
+            <Map size={15} />
+            <span>300평 배치도</span>
+          </button>
+          <button
+            className={viewMode === 'floor' ? 'active' : ''}
+            onClick={() => setViewMode('floor')}
+          >
+            <LayoutGrid size={15} />
+            <span>29.2평 평면도</span>
+          </button>
+        </nav>
+      </header>
+
+      <div className="workspace">
+        <main className={`viewport-area mode-${viewMode}`}>
+          {(viewMode === '3d' || viewMode === 'split') && (
+            <div className="pane pane-3d">
+              <Scene3D
+                config={config}
+                cameraPreset={cameraPreset}
+                cameraTrigger={cameraTrigger}
+              />
+            </div>
+          )}
+
+          {viewMode === 'site' && (
+            <div className="pane pane-full">
+              <SitePlan2D
+                config={config}
+                onUpdateConfig={updateConfig}
+                onJumpToFloor={() => setViewMode('floor')}
+              />
+            </div>
+          )}
+
+          {viewMode === 'floor' && (
+            <div className="pane pane-full">
+              <FloorPlan2D
+                config={config}
+                onSelectRoom={(roomId) => updateConfig({ selectedRoomId: roomId })}
+              />
+            </div>
+          )}
+
+          {viewMode === 'split' && (
+            <div className="pane-split-right">
+              <div className="pane pane-half">
+                <SitePlan2D
+                  config={config}
+                  onUpdateConfig={updateConfig}
+                  onJumpToFloor={() => setViewMode('floor')}
+                />
+              </div>
+              <div className="pane pane-half">
+                <FloorPlan2D
+                  config={config}
+                  onSelectRoom={(roomId) => updateConfig({ selectedRoomId: roomId })}
+                />
+              </div>
+            </div>
+          )}
+        </main>
+
+        <ControlSidebar
+          config={config}
+          onUpdateConfig={updateConfig}
+          cameraPreset={cameraPreset}
+          onSelectCamera={handleSelectCamera}
+          isPlayingSun={isPlayingSun}
+          onTogglePlaySun={() => setIsPlayingSun((p) => !p)}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default App;
