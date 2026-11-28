@@ -294,14 +294,14 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           <line x1={4.8} y1={3.02} x2={5.75} y2={3.02} stroke="#78350f" strokeWidth="0.09" />
           <line x1={4.95} y1={3.18} x2={5.9} y2={3.18} stroke="#b45309" strokeWidth="0.04" strokeDasharray="0.14 0.1" />
 
-          {/* 7. 안방 방문 (Corridor -> Master Bedroom, 950mm 무장애 슬라이딩 도어) */}
-          <line x1={3.2} y1={2.75} x2={3.2} y2={3.7} stroke="#faf9f6" strokeWidth="0.18" />
-          <line x1={3.12} y1={2.7} x2={3.12} y2={3.65} stroke="#78350f" strokeWidth="0.09" />
-          <line x1={3.28} y1={2.75} x2={3.28} y2={3.7} stroke="#b45309" strokeWidth="0.04" strokeDasharray="0.14 0.1" />
+          {/* 7. 안방 방문 (복도 끝에서 직진 진입, 서재와 100% 독립! z: 2.15~3.05) */}
+          <line x1={3.2} y1={2.15} x2={3.2} y2={3.05} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={3.12} y1={2.12} x2={3.12} y2={3.02} stroke="#78350f" strokeWidth="0.09" />
+          <line x1={3.28} y1={2.15} x2={3.28} y2={3.05} stroke="#b45309" strokeWidth="0.04" strokeDasharray="0.14 0.1" />
 
-          {/* 8. 안방 -> 드레스룸·부부욕실 문 (슬라이딩 도어) */}
-          <line x1={1.0} y1={2.6} x2={1.85} y2={2.6} stroke="#faf9f6" strokeWidth="0.18" />
-          <line x1={0.85} y1={2.52} x2={1.7} y2={2.52} stroke="#78350f" strokeWidth="0.08" />
+          {/* 8. 안방 -> 드레스룸·부부욕실 문 (슬라이딩 도어, z: 2.1) */}
+          <line x1={1.0} y1={2.1} x2={1.85} y2={2.1} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={0.85} y1={2.02} x2={1.7} y2={2.02} stroke="#78350f" strokeWidth="0.08" />
         </g>
 
         {/* North Skylight Projection Strip */}

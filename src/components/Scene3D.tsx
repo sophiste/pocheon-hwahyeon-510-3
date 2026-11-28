@@ -877,14 +877,14 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       m.position.set(ox + x + w / 2, 0.24 + 2.1 + topH / 2, oz + z + d / 2);
       houseDynamicGroup.add(m);
     };
-    // Master / Utility+Guest divider with 0.95m Master Door opening at z: 2.75~3.70
-    addPartition(3.15, 0.35, 0.14, 2.4);
-    addDoorHeader(3.15, 2.75, 0.14, 0.95);
-    addPartition(3.15, 3.7, 0.14, 2.85);
-    // Master / Dress+Bath divider with 0.85m door opening at x: 1.0~1.85
-    addPartition(0.4, 2.55, 0.6, 0.14);
-    addDoorHeader(1.0, 2.55, 0.85, 0.14);
-    addPartition(1.85, 2.55, 1.3, 0.14);
+    // Master / Utility+Guest divider with 0.90m Master Door opening cleanly at corridor end (z: 2.15~3.05, 100% independent from Study!)
+    addPartition(3.15, 0.35, 0.14, 1.8);
+    addDoorHeader(3.15, 2.15, 0.14, 0.9);
+    addPartition(3.15, 3.05, 0.14, 3.5);
+    // Master / Dress+Bath divider with 0.85m door opening at x: 1.0~1.85, z: 2.05
+    addPartition(0.4, 2.05, 0.6, 0.14);
+    addDoorHeader(1.0, 2.05, 0.85, 0.14);
+    addPartition(1.85, 2.05, 1.3, 0.14);
     // Utility / Kitchen divider with 0.9m door opening at z: 1.15~2.05
     addPartition(6.35, 0.35, 0.14, 0.8);
     addDoorHeader(6.35, 1.15, 0.14, 0.9);
