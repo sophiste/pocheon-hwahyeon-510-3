@@ -541,18 +541,32 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       addPine(11.4 + t * 0.65, -6.0 + t * 5.2, 1.15);
     }
 
-    // 3) Southwest Natural Pine Forest Hillock (video 00:23~00:26)
+    // 3) Lush Pine Forest Hillock directly behind the 10-pyeong Nongmak & hugging the entire West/SW boundary!
     const swMound = new THREE.Mesh(
-      new THREE.ConeGeometry(13.5, 4.2, 8),
-      new THREE.MeshStandardMaterial({ color: '#6e7c5a', roughness: 0.96, flatShading: true })
+      new THREE.ConeGeometry(15.5, 5.2, 9),
+      new THREE.MeshStandardMaterial({ color: '#647350', roughness: 0.96, flatShading: true })
     );
-    swMound.position.set(-10.5, 1.8, 22.5);
-    swMound.scale.set(1.1, 1.0, 1.5);
+    swMound.position.set(-13.5, 2.2, 6.0);
+    swMound.scale.set(1.0, 1.0, 2.1);
     scene.add(swMound);
-    addPine(-7.5, 17.5, 1.45);
-    addPine(-11.0, 21.5, 1.65);
-    addPine(-6.5, 25.5, 1.5);
-    addPine(-13.5, 15.0, 1.35);
+
+    const nongmakBackPines: [number, number, number][] = [
+      [-12.2, -7.8, 1.55],
+      [-13.5, -4.5, 1.85],
+      [-12.8, -1.2, 1.95],
+      [-14.2, 2.0, 1.75],
+      [-11.8, 5.2, 1.8],
+      [-13.2, 8.8, 1.65],
+      [-9.8, 12.2, 1.7],
+      [-12.0, 15.8, 1.85],
+      [-8.5, 19.2, 1.6],
+      [-10.8, 22.8, 1.75],
+      [-6.5, 25.5, 1.55],
+      [-16.2, -2.5, 1.65],
+      [-16.0, 4.5, 1.7],
+      [-15.5, 11.5, 1.6],
+    ];
+    nongmakBackPines.forEach(([px, pz, ps]) => addPine(px, pz, ps));
 
     // 4) Landscape Boulder & Young Pine next to Gravel Driveway (video 00:04~00:06)
     const landscapeBoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), stoneMat);
