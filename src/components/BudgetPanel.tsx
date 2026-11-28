@@ -1,11 +1,21 @@
 import React from 'react';
-import { Calculator, Printer, CheckSquare, Square, Sparkles, TrendingDown } from 'lucide-react';
+import {
+  Calculator,
+  Printer,
+  CheckSquare,
+  Square,
+  Sparkles,
+  TrendingDown,
+  Wrench,
+} from 'lucide-react';
 import {
   BudgetToggleState,
   HOUSE_PYEONG,
+  RECOMMENDED_DIY_IDS,
   calculateBudget,
   formatKrwMan,
 } from '../data/budgetSpec';
+import { ARCH_STYLE_SPECS } from '../data/siteSpec';
 import { BudgetGrade, ViewerConfig } from '../types/architecture';
 
 interface BudgetPanelProps {
@@ -16,14 +26,15 @@ interface BudgetPanelProps {
 }
 
 const CATEGORY_META: Record<
-  'structure' | 'option' | 'civil' | 'permit' | 'tax',
+  'structure' | 'interior' | 'option' | 'civil' | 'permit' | 'tax',
   { title: string; color: string }
 > = {
-  structure: { title: '1. 본채 신축 골조·마감', color: '#2c4a3e' },
-  option: { title: '2. 안도 디자인 · 고단열 · 무장애 · 다락 옵션', color: '#2563eb' },
-  civil: { title: '3. 현장 토목 · 카포트 · 외부 공종', color: '#d97706' },
-  permit: { title: '4. 설계 · 인허가 · 가분할 · 기반 인입', color: '#7c3aed' },
-  tax: { title: '5. 세금 · 등기 · 예비비', color: '#64748b' },
+  structure: { title: '1. 기초 · 골조 · 지붕 · 단열 · 외장 · 창호 (건축 핵심 공종)', color: '#2c4a3e' },
+  interior: { title: '2. 설비 · 전기 · 실내 마감 · 주방/가구 (셀프·직영 절감 구간)', color: '#0284c7' },
+  option: { title: '3. 친환경 난방 · 다락 · 무장애 · 수공간 옵션', color: '#2563eb' },
+  civil: { title: '4. 현장 토목 · 카포트 · 외부 주방 · 조경 (분리발주 추천)', color: '#d97706' },
+  permit: { title: '5. 설계 · 인허가 · 가분할 · 기반 인입', color: '#7c3aed' },
+  tax: { title: '6. 세금 · 등기 · 예비비', color: '#64748b' },
 };
 
 const ITEM_TOGGLE_KEY: Record<string, keyof BudgetToggleState> = {
@@ -67,8 +78,28 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     }
   };
 
-  const categories: ('structure' | 'option' | 'civil' | 'permit' | 'tax')[] = [
+  const handleToggleDiy = (e: React.MouseEvent, itemId: string) => {
+    e.stopPropagation();
+    onUpdateBudget({
+      diyModes: {
+        ...budgetState.diyModes,
+        [itemId]: !budgetState.diyModes[itemId],
+      },
+    });
+  };
+
+  const handleApplyRecommendedDiy = () => {
+    const allOn = RECOMMENDED_DIY_IDS.every((id) => budgetState.diyModes[id]);
+    const next: Record<string, boolean> = { ...budgetState.diyModes };
+    RECOMMENDED_DIY_IDS.forEach((id) => {
+      next[id] = !allOn;
+    });
+    onUpdateBudget({ diyModes: next });
+  };
+
+  const categories: ('structure' | 'interior' | 'option' | 'civil' | 'permit' | 'tax')[] = [
     'structure',
+    'interior',
     'option',
     'civil',
     'permit',
@@ -80,10 +111,11 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     ...CATEGORY_META[cat],
     sum: result.items
       .filter((i) => i.category === cat && i.enabled)
-      .reduce((acc, i) => acc + i.amountMan, 0),
+      .reduce((acc, i) => acc + i.effectiveMan, 0),
   }));
 
   const diffOpt = result.option2TotalMan - result.option1TotalMan;
+  const activeRecommendedDiy = RECOMMENDED_DIY_IDS.every((id) => budgetState.diyModes[id]);
 
   return (
     <div className="budget-wrap">
@@ -93,19 +125,33 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
           <div className="budget-hero-left">
             <div className="budget-eyebrow">
               <Calculator size={15} />
-              <span>포천 화현리 510-3 항목별 실시간 건축 예산 시뮬레이터</span>
+              <span>포천 화현리 510-3 공종별 상세 내역서 & 셀프·직영 절감 시뮬레이터</span>
             </div>
             <h2>
               예상 총 사업비 <span>{formatKrwMan(result.totalMan)}</span>
             </h2>
             <p>
-              본채 {HOUSE_PYEONG}평{config.hasAttic ? ' + 별자리 다락 5.5평' : ''} · 대지 전용 {config.conversionPyeong}평 기준 (토지 매입비 및 기존 10평 농막 비용 제외)
+              스타일: {ARCH_STYLE_SPECS[config.archStyle].shortLabel} · 본채{' '}
+              {config.archStyle === 'geniusPavilion' ? '23.4' : HOUSE_PYEONG}평
+              {config.hasAttic ? ' + 별자리 다락 5.5평' : ''} · 대지 전용 {config.conversionPyeong}평
+              {result.totalDiySavedMan > 0
+                ? ` · 셀프/직영 절감 -${formatKrwMan(result.totalDiySavedMan)} 적용 중!`
+                : ''}
             </p>
           </div>
           <div className="budget-hero-actions">
+            <button
+              className={`diy-preset-btn ${activeRecommendedDiy ? 'active' : ''}`}
+              onClick={handleApplyRecommendedDiy}
+            >
+              <Wrench size={14} />
+              <span>
+                {activeRecommendedDiy ? '추천 셀프·직영 해제' : '추천 셀프·직영 일괄 적용'}
+              </span>
+            </button>
             <button className="print-btn" onClick={() => window.print()}>
               <Printer size={14} />
-              <span>예산표 인쇄 / PDF 저장</span>
+              <span>내역서 PDF 저장</span>
             </button>
           </div>
         </div>
@@ -113,7 +159,7 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
         {/* Grade & Contingency Quick Bar + 1안 vs 2안 Comparison */}
         <div className="budget-summary-grid">
           <div className="budget-kpi-card">
-            <span className="kpi-label">1안 (경량목구조 + 콘크리트 포인트)</span>
+            <span className="kpi-label">1안 (경량목구조 골조)</span>
             <strong className={config.structure === 'option1' ? 'kpi-val active' : 'kpi-val'}>
               {formatKrwMan(result.option1TotalMan)}
             </strong>
@@ -126,7 +172,7 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
           </div>
 
           <div className="budget-kpi-card">
-            <span className="kpi-label">2안 (RC 노출 콘크리트 + 실내 원목)</span>
+            <span className="kpi-label">2안 (RC 노출 콘크리트 골조)</span>
             <strong className={config.structure === 'option2' ? 'kpi-val active' : 'kpi-val'}>
               {formatKrwMan(result.option2TotalMan)}
             </strong>
@@ -141,7 +187,7 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
           </div>
 
           <div className="budget-kpi-card">
-            <span className="kpi-label">마감 등급 · 예비비 조절</span>
+            <span className="kpi-label">자재 등급 · 예비비 조절</span>
             <div className="segmented-control three" style={{ marginTop: 4 }}>
               {(
                 [
@@ -174,13 +220,14 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
 
           <div className="budget-kpi-card saving">
             <span className="kpi-label">
-              <TrendingDown size={13} /> 가분할 전략 절감 효과
+              <TrendingDown size={13} /> 셀프·직영 + 가분할 절감액
             </span>
             <strong className="kpi-val" style={{ color: '#15803d' }}>
-              약 {result.farmlandTaxSavedMan.toLocaleString()}만 원 절감
+              총 {(result.totalDiySavedMan + result.farmlandTaxSavedMan).toLocaleString()}만 원 절감
             </strong>
             <span className="kpi-sub">
-              300평 전체 전용 대비 대지 {config.conversionPyeong}평만 전용하여 농지보전부담금 및 향후 보유세 절감
+              셀프·직영 {result.totalDiySavedMan.toLocaleString()}만 + 가분할 농지부담금{' '}
+              {result.farmlandTaxSavedMan.toLocaleString()}만 절감
             </span>
           </div>
         </div>
@@ -223,20 +270,21 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
               <div key={c.cat} className="legend-item">
                 <span className="legend-dot" style={{ background: c.color }} />
                 <span>
-                  {c.title.replace(/^\d+\.\s*/, '')}: <strong>{formatKrwMan(c.sum)}</strong>
+                  {c.title.replace(/^\d+\.\s*/, '').split('(')[0].trim()}:{' '}
+                  <strong>{formatKrwMan(c.sum)}</strong>
                 </span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Itemized Table Grouped by Category */}
+        {/* Detailed WBS Trade Table Grouped by Category */}
         <div className="budget-groups">
           {categories.map((cat) => {
             const catItems = result.items.filter((i) => i.category === cat);
             const catSum = catItems
               .filter((i) => i.enabled)
-              .reduce((acc, i) => acc + i.amountMan, 0);
+              .reduce((acc, i) => acc + i.effectiveMan, 0);
             return (
               <div key={cat} className="budget-group-card">
                 <div className="budget-group-header">
@@ -248,40 +296,77 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
                 </div>
 
                 <div className="budget-rows">
-                  {catItems.map((item) => (
-                    <div
-                      key={item.id}
-                      className={`budget-row ${item.enabled ? '' : 'disabled'} ${item.optional ? 'clickable' : ''}`}
-                      onClick={() => item.optional && handleToggleItem(item.id)}
-                    >
-                      <div className="budget-row-check">
-                        {item.optional ? (
-                          item.enabled ? (
-                            <CheckSquare size={16} color="#2c4a3e" />
+                  {catItems.map((item) => {
+                    const canDiy = item.diyAmountMan !== undefined;
+                    const potentialSave = canDiy ? item.amountMan - (item.diyAmountMan ?? item.amountMan) : 0;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`budget-row ${item.enabled ? '' : 'disabled'} ${
+                          item.optional ? 'clickable' : ''
+                        } ${item.isDiy ? 'diy-active' : ''}`}
+                        onClick={() => item.optional && handleToggleItem(item.id)}
+                      >
+                        <div className="budget-row-check">
+                          {item.optional ? (
+                            item.enabled ? (
+                              <CheckSquare size={16} color="#2c4a3e" />
+                            ) : (
+                              <Square size={16} color="#94a3b8" />
+                            )
                           ) : (
-                            <Square size={16} color="#94a3b8" />
-                          )
-                        ) : (
-                          <span className="req-badge">필수</span>
-                        )}
-                      </div>
-                      <div className="budget-row-info">
-                        <div className="budget-row-title">
-                          <strong>{item.name}</strong>
-                          {(item.linkedTo === 'attic' || item.linkedTo === 'outdoorKitchen') && (
-                            <span className="sync-badge">
-                              <Sparkles size={11} /> 3D 뷰어 연동
-                            </span>
+                            <span className="req-badge">필수</span>
                           )}
                         </div>
-                        <div className="budget-row-note">{item.unitNote}</div>
-                        {item.tip && <div className="budget-row-tip">💡 {item.tip}</div>}
+                        <div className="budget-row-info">
+                          <div className="budget-row-title">
+                            <strong>{item.name}</strong>
+                            {(item.linkedTo === 'attic' || item.linkedTo === 'outdoorKitchen') && (
+                              <span className="sync-badge">
+                                <Sparkles size={11} /> 3D 연동
+                              </span>
+                            )}
+                            {canDiy && item.enabled && (
+                              <button
+                                className={`diy-chip ${item.isDiy ? 'active' : ''}`}
+                                onClick={(e) => handleToggleDiy(e, item.id)}
+                                title={item.diyNote}
+                              >
+                                <Wrench size={10} />
+                                <span>
+                                  {item.isDiy
+                                    ? `셀프/직영 적용 (-${potentialSave.toLocaleString()}만)`
+                                    : `셀프/직영 가능 (-${potentialSave.toLocaleString()}만)`}
+                                </span>
+                              </button>
+                            )}
+                          </div>
+                          <div className="budget-row-note">{item.unitNote}</div>
+                          {item.isDiy && item.diyNote ? (
+                            <div className="budget-row-tip" style={{ color: '#15803d', fontWeight: 600 }}>
+                              🔧 {item.diyNote}
+                            </div>
+                          ) : (
+                            item.tip && <div className="budget-row-tip">💡 {item.tip}</div>
+                          )}
+                        </div>
+                        <div className="budget-row-amount mono">
+                          {item.enabled ? (
+                            <div className="amount-stack">
+                              {item.isDiy && (
+                                <span className="strike-amount">{formatKrwMan(item.amountMan)}</span>
+                              )}
+                              <span style={item.isDiy ? { color: '#15803d' } : undefined}>
+                                {formatKrwMan(item.effectiveMan)}
+                              </span>
+                            </div>
+                          ) : (
+                            '제외됨'
+                          )}
+                        </div>
                       </div>
-                      <div className="budget-row-amount mono">
-                        {item.enabled ? formatKrwMan(item.amountMan) : '제외됨'}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -289,7 +374,7 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
         </div>
 
         <p className="budget-disclaimer">
-          ※ 위 금액은 2026년 경기도 포천 지역 단독주택 표준 단가 기준의 기획 단계 추정 예산(VAT 별도/포함 여부는 시공사 계약 조건에 따라 상이)이며, 실제 지반 조사·실시설계·시공사 견적에 따라 ±10~15% 변동될 수 있습니다.
+          ※ 공종별 금액은 2026년 경기도 포천 단독주택 표준 실행단가 기준 기획 추정치입니다. <strong>기초·골조·지붕방수·단열·설비</strong>는 하자 방지를 위해 전문팀 시공을 권장하며, <strong>조명·주방/붙박이 가구·도배/페인트·카포트·외부주방·조경</strong>은 셀프·직영 분리발주 시 가장 안전하게 예산을 절감할 수 있습니다.
         </p>
       </div>
     </div>

@@ -13,11 +13,15 @@ import {
 
 export interface BudgetItem {
   id: string;
-  category: 'structure' | 'permit' | 'civil' | 'option' | 'tax';
+  category: 'structure' | 'interior' | 'option' | 'civil' | 'permit' | 'tax';
   name: string;
   unitNote: string;
-  /** Cost in 만원 (10,000 KRW) */
+  /** Standard turnkey cost in 만원 */
   amountMan: number;
+  /** Discounted cost in 만원 when DIY / direct-order is toggled ON */
+  diyAmountMan?: number;
+  /** Short label explaining what DIY / direct-order means for this trade */
+  diyNote?: string;
   enabled: boolean;
   optional: boolean;
   linkedTo?: 'attic' | 'outdoorKitchen';
@@ -34,6 +38,8 @@ export interface BudgetToggleState {
   landscapeFence: boolean;
   grade: BudgetGrade;
   contingencyPct: number; // 0 ~ 15%
+  /** Map of item.id -> true if user selects DIY / direct-order (셀프·직영 발주) */
+  diyModes: Record<string, boolean>;
 }
 
 export const INITIAL_BUDGET_STATE: BudgetToggleState = {
@@ -46,7 +52,16 @@ export const INITIAL_BUDGET_STATE: BudgetToggleState = {
   landscapeFence: true,
   grade: 'standard',
   contingencyPct: 7,
+  diyModes: {},
 };
+
+export const RECOMMENDED_DIY_IDS = [
+  'trade-electric',
+  'trade-furniture',
+  'carport-2car',
+  'outdoor-kitchen',
+  'landscape-fence',
+];
 
 const GRADE_MULT: Record<BudgetGrade, number> = {
   economy: 0.9,
@@ -65,47 +80,171 @@ export function calculateBudget(
   ecoHeating: EcoHeatingOption = 'solarHybrid',
   hasOutdoorKitchen = true
 ): {
-  items: BudgetItem[];
+  items: (BudgetItem & { effectiveMan: number; isDiy: boolean; diySavedMan: number })[];
   totalMan: number;
   subtotalConstructionMan: number;
   taxAndPermitMan: number;
   contingencyMan: number;
   farmlandTaxSavedMan: number;
+  totalDiySavedMan: number;
   option1TotalMan: number;
   option2TotalMan: number;
 } {
   const m = GRADE_MULT[b.grade];
+  const isRC = structure === 'option2';
 
-  // Base cost per pyeong (만원)
-  const basePerPyeong = structure === 'option1' ? 810 : 1050;
+  // Style adjustment applied across roof & exterior finish trades
   const styleDelta = ARCH_STYLE_SPECS[archStyle].costDeltaMan;
-  const mainHouseMan = Math.round(HOUSE_PYEONG * basePerPyeong * m) + styleDelta;
-  const ecoSpec = ECO_HEATING_SPECS[ecoHeating];
+  const roofBase =
+    archStyle === 'ando'
+      ? 2600
+      : archStyle === 'hanokModern'
+      ? 2300
+      : archStyle === 'passiveShed'
+      ? 1950
+      : archStyle === 'geniusPavilion'
+      ? 1650
+      : archStyle === 'yooCourtyard'
+      ? 2500
+      : 1750;
 
-  // Farmland conversion fee (농지보전부담금): approx 2.4만원/㎡ (포천 화현면 전 공시지가 30% 추정치)
+  const exteriorBase =
+    archStyle === 'geniusPavilion'
+      ? 1850
+      : archStyle === 'yooCourtyard'
+      ? 2900
+      : archStyle === 'localApt'
+      ? 2100
+      : isRC
+      ? 3400
+      : 2650;
+
+  // Compact factor for geniusPavilion (23평 vs 29.2평)
+  const areaScale = archStyle === 'geniusPavilion' ? 0.8 : 1.0;
+
   const conversionSqm = conversionPyeong * PYEONG_TO_SQM;
   const fullSqm = SITE_TOTAL_PYEONG * PYEONG_TO_SQM;
   const feePerSqmMan = 2.4;
   const farmlandFeeMan = Math.round(conversionSqm * feePerSqmMan);
   const farmlandTaxSavedMan = Math.round((fullSqm - conversionSqm) * feePerSqmMan);
 
-  const atticCostMan = Math.round((structure === 'option1' ? 2600 : 3900) * m);
+  const atticCostMan = Math.round((isRC ? 3900 : 2600) * m);
+  const ecoSpec = ECO_HEATING_SPECS[ecoHeating];
 
-  const items: BudgetItem[] = [
-    // 1. 본채 골조·마감
+  const rawItems: BudgetItem[] = [
+    // === 1. 기초·골조·지붕·단열 (핵심 구조 — 전문 시공 필수) ===
     {
-      id: 'main-house',
+      id: 'trade-foundation',
       category: 'structure',
-      name:
-        structure === 'option1'
-          ? '본채 신축 공사 (1안: 경량목구조 + 콘크리트 포인트)'
-          : '본채 신축 공사 (2안: RC 제치장 노출 콘크리트 + 실내 원목)',
-      unitNote: `${HOUSE_PYEONG}평 × 평당 약 ${Math.round(basePerPyeong * m).toLocaleString()}만 원 (${ARCH_STYLE_SPECS[archStyle].shortLabel} 지붕 반영 ${styleDelta === 0 ? '기준' : `${styleDelta.toLocaleString()}만`})`,
-      amountMan: mainHouseMan,
+      name: '① 기초 콘크리트 공사 (GL+45cm 매트기초 · 방수 · 버림)',
+      unitNote: '터파기, 잡석다짐, 철근 배근, 레미콘 타설, 기초 외단열',
+      amountMan: Math.round(2500 * areaScale * m),
       enabled: true,
       optional: false,
-      tip: ARCH_STYLE_SPECS[archStyle].rainSnowRating,
+      tip: '폭우 침수 방지(GL+45cm) 및 동결심도(포천 1.2m) 확보 — 전문 시공 필수',
     },
+    {
+      id: 'trade-framing',
+      category: 'structure',
+      name: isRC
+        ? '② 골조 공사 (2안: 철근콘크리트 RC 제치장 거푸집 · 타설)'
+        : '② 골조 공사 (1안: 2×6 경량목구조 · 구조용 합판 · 철물)',
+      unitNote: isRC
+        ? '노출 콘크리트 폼타이 거푸집 + 고강도 레미콘 + 열교차단재'
+        : '북미산 구조목(SPF) + 내진 철물 + 투습방수지 (타이벡)',
+      amountMan: Math.round((isRC ? 9600 : 5100) * areaScale * m),
+      enabled: true,
+      optional: false,
+      tip: '구조 안전과 직결되므로 반드시 숙련 전문 팀 시공',
+    },
+    {
+      id: 'trade-roof',
+      category: 'structure',
+      name: `③ 지붕 · 방수 · 처마 공사 (${ARCH_STYLE_SPECS[archStyle].shortLabel})`,
+      unitNote: ARCH_STYLE_SPECS[archStyle].rainSnowRating,
+      amountMan: Math.round(roofBase * areaScale * m),
+      enabled: true,
+      optional: false,
+    },
+    {
+      id: 'trade-insulation',
+      category: 'structure',
+      name: '④ 고단열 · 기밀 공사 (포천 영하 15℃ 중부1지역 기준)',
+      unitNote: '외단열 비드법/미네랄울 + 천장 수성연질폼 + 기밀테이프',
+      amountMan: Math.round(1850 * areaScale * m),
+      enabled: true,
+      optional: false,
+      tip: '겨울 난방비를 좌우하는 핵심 공정 — 아끼지 말고 전문 시공 권장',
+    },
+    {
+      id: 'trade-exterior',
+      category: 'structure',
+      name: '⑤ 외장 마감 공사 (징크 · 노출콘크리트 · 벽돌 · 스타코)',
+      unitNote: `선택 스타일(${ARCH_STYLE_SPECS[archStyle].shortLabel}) 외벽 마감 및 물끊기 후레싱`,
+      amountMan: Math.round(exteriorBase * areaScale * m),
+      diyAmountMan: Math.round(exteriorBase * areaScale * m * 0.85),
+      diyNote: '외장 전문팀 직영 분리발주 시 시공사 마진 약 15% 절감',
+      enabled: true,
+      optional: false,
+    },
+    {
+      id: 'trade-windows',
+      category: 'structure',
+      name: '⑥ 창호 · 현관문 · 3연동 중문 공사',
+      unitNote: '남향 대형 창호 + 단열 현관문 + 0mm 3연동 슬라이딩 중문',
+      amountMan: Math.round(2550 * areaScale * m),
+      diyAmountMan: Math.round(2550 * areaScale * m * 0.86),
+      diyNote: '창호 대리점 직접 발주(LX/KCC/이건 등) 시 약 14% 절감',
+      enabled: true,
+      optional: false,
+    },
+
+    // === 2. 설비 · 전기 · 실내 마감 · 가구 (셀프/직영 절감 효과 큰 영역!) ===
+    {
+      id: 'trade-plumbing',
+      category: 'interior',
+      name: '⑦ 설비 · 온돌 난방 배관 · 위생 배관 공사',
+      unitNote: '방통(기포콘크리트+미장), 엑셀 난방관, 분배기, 0mm 트렌치 배수',
+      amountMan: Math.round(1750 * areaScale * m),
+      enabled: true,
+      optional: false,
+      tip: '누수 하자 방지를 위해 전문 설비팀 시공 필수',
+    },
+    {
+      id: 'trade-electric',
+      category: 'interior',
+      name: '⑧ 전기 배선 · LED 조명 · 야간 무장애 풋등 · 통신',
+      unitNote: '분전반, 콘센트, 스위치, 간접등, CCTV·인터넷 배선',
+      amountMan: Math.round(1250 * areaScale * m),
+      diyAmountMan: Math.round(1000 * areaScale * m),
+      diyNote: '조명기구·스위치(을지로/온라인) 직접 구매 + 직영 시공 시 약 250만 절감',
+      enabled: true,
+      optional: false,
+    },
+    {
+      id: 'trade-interior-finish',
+      category: 'interior',
+      name: '⑨ 실내 목공 · 석고보드 · 도배/페인트 · 오크마루 · 욕실 타일',
+      unitNote: '내부 가벽, 방문 6개소, 천연 오크마루, 욕실 논슬립 포세린 타일',
+      amountMan: Math.round(3550 * areaScale * m),
+      diyAmountMan: Math.round(2900 * areaScale * m),
+      diyNote: '도배·친환경 페인트·실리콘·일부 타일 직영/셀프 시 약 650만 절감',
+      enabled: true,
+      optional: false,
+    },
+    {
+      id: 'trade-furniture',
+      category: 'interior',
+      name: '⑩ ㄷ자 주방 싱크대 · 드레스룸 붙박이장 · 신발장 · 욕실 도기',
+      unitNote: '주방 상하부장·인덕션·후드, 세면대·양변기·수전 일체',
+      amountMan: Math.round(1750 * areaScale * m),
+      diyAmountMan: Math.round(1280 * areaScale * m),
+      diyNote: '사제 공장 직거래(주방·붙박이) + 도기 온라인 직구 시 약 470만 절감',
+      enabled: true,
+      optional: false,
+    },
+
+    // === 3. 특화 디자인 · 친환경 난방 · 다락 옵션 ===
     {
       id: 'eco-heating',
       category: 'option',
@@ -119,7 +258,7 @@ export function calculateBudget(
     {
       id: 'attic-stargazing',
       category: 'option',
-      name: '별자리 다락방 (+5.5평) + 15° 경사 3중 천창·고정 수납계단',
+      name: '별자리 다락방 (+5.5평) + 15° 경사 3중 천창 · 고정 수납계단',
       unitNote: '전동 암막 블라인드 + 단열 슬라이딩 출입문 포함',
       amountMan: atticCostMan,
       enabled: hasAttic,
@@ -127,23 +266,23 @@ export function calculateBudget(
       linkedTo: 'attic',
       tip: '건축법상 바닥면적 미산입 (취득세·건폐율 증가 없음)',
     },
-    // 2. 특화 디자인·단열·무장애 옵션
     {
       id: 'triple-lowe',
       category: 'option',
-      name: '포천 한파(-15℃) 대응 3중 로이 시스템 창호 업그레이드',
-      unitNote: '남향 대형 차경 픽스창 + 북측 상부 천창(Skylight)',
-      amountMan: Math.round(1200 * m),
+      name: '남향 대형 창호 3중 로이유리 업그레이드 (포천 -15℃)',
+      unitNote: '거실·안방 운악산 차경창 고성능 시스템창호 차액',
+      amountMan: Math.round(950 * m),
       enabled: b.tripleLowEUpgrade,
       optional: true,
-      tip: '영하 15도 혹한기 난방비 절감 및 결로 방지 핵심 항목',
     },
     {
       id: 'sunroom-glazing',
       category: 'option',
       name: '현관 유리 방풍실(전실/썬룸) 이중 시스템 샷시',
       unitNote: '약 2.1평 겨울철 외풍 차단 + 미니 온실 겸용',
-      amountMan: Math.round(550 * m),
+      amountMan: Math.round(520 * m),
+      diyAmountMan: Math.round(390 * m),
+      diyNote: '입주 후 지역 샷시 전문업체 직접 발주 시 약 130만 절감',
       enabled: b.sunroomGlazing,
       optional: true,
     },
@@ -151,32 +290,36 @@ export function calculateBudget(
       id: 'barrier-free',
       category: 'option',
       name: '70대 어르신 무장애(Barrier-Free) 특화 패키지',
-      unitNote: '전 구간 0mm 매립 레일·1:12 콘크리트 경사로·안전 손잡이·야간 풋등',
-      amountMan: Math.round(650 * m),
+      unitNote: '전 구간 0mm 매립 레일 · 1:12 경사로 · 스테인리스 안전 손잡이',
+      amountMan: Math.round(580 * m),
+      diyAmountMan: Math.round(450 * m),
+      diyNote: '안전 손잡이·야간 풋등 자재 직접 구매 설치 시 약 130만 절감',
       enabled: b.barrierFreePkg,
       optional: true,
-      tip: '거실-테라스-욕실 문턱 0mm 및 미끄럼 방지 포세린 타일 포함',
     },
     {
       id: 'water-basin',
       category: 'option',
-      name: '안도 다다오 얕은 수공간(Water Basin) + 방수·순환펌프',
-      unitNote: '거실 창 앞 6.2m × 2.6m 수면 반사 연못 + 남측 외부 테라스',
-      amountMan: Math.round(850 * m),
+      name: '안도 다다오 얕은 수공간(Water Basin) + 남측 테라스',
+      unitNote: '6.2m × 2.6m 수면 반사 연못 + 방수·순환펌프 (또는 현무암 빗물정원 대체 가능)',
+      amountMan: Math.round(820 * m),
+      diyAmountMan: Math.round(250 * m),
+      diyNote: '연못 대신 "현무암 자갈 빗물정원" 셀프 시공 시 약 570만 대폭 절감!',
       enabled: b.waterBasin,
       optional: true,
-      tip: '동절기 배수 밸브(동파 방지) 및 저소음 여과 순환 포함',
     },
-    // 3. 현장 토목·외부 공종
+
+    // === 4. 현장 토목 · 외부 공종 (입주 후 직영/셀프 절감 최상!) ===
     {
       id: 'east-retaining',
       category: 'civil',
-      name: '동측 절토면(+1.8m) 조경석 옹벽 + 빗물 배수로(측구)',
-      unitNote: '현장 360° 영상 확인 필수 보강 공종 (약 30m 구간)',
+      name: '동측 절토면(+1.8m) 조경석 옹벽 + U자 콘크리트 배수로',
+      unitNote: '360° 영상 확인 필수 보강 공종 (약 30m 구간 · 기존 집수정 연결)',
       amountMan: Math.round(1250 * m),
+      diyAmountMan: Math.round(920 * m),
+      diyNote: '포천 현지 포크레인·조경석 직영 발주 시 약 330만 절감',
       enabled: b.eastRetainingWall,
       optional: true,
-      tip: '장마철 황토 사면 토사 유실 및 습기 유입 원천 차단',
     },
     {
       id: 'carport-2car',
@@ -184,44 +327,49 @@ export function calculateBudget(
       name: '병렬 2대 주차장 콘크리트 패드 + 스틸 카포트 지붕',
       unitNote: 'ES300h + 포터 2대 동시 주차 (5.2m × 5.0m)',
       amountMan: Math.round(850 * m),
+      diyAmountMan: Math.round(580 * m),
+      diyNote: '입주 후 포천 현지 철물·어닝 업체 직영 시공 시 약 270만 절감',
       enabled: b.carport2Car,
       optional: true,
-      tip: '포천 겨울 폭설·서리 대응 및 현관 램프 최단 동선',
     },
     {
       id: 'outdoor-kitchen',
       category: 'civil',
-      name: '외부 주방 (스테인리스 싱크·동파방지 부동전) + 바비큐 파고라',
-      unitNote: '본채-10평 농막 사이 중정 배치 (김장·텃밭 세척·가족 바비큐 겸용)',
+      name: '외부 주방 (스테인리스 싱크·부동전) + 바비큐 파고라',
+      unitNote: '본채-10평 농막 사이 중정 배치 (김장·텃밭 세척·가족 바비큐)',
       amountMan: Math.round(450 * m),
+      diyAmountMan: Math.round(260 * m),
+      diyNote: '기성 스텐 싱크대+조립식 파고라 키트 셀프 설치 시 약 190만 절감',
       enabled: hasOutdoorKitchen,
       optional: true,
       linkedTo: 'outdoorKitchen',
-      tip: '포천 영하 15℃ 대비 지하 퇴수 밸브(부동전) 시공 필수',
     },
     {
       id: 'landscape-fence',
       category: 'civil',
-      name: '외부 조경·잔디 마당·동측 차폐 식재·야외 수전',
+      name: '외부 조경 · 잔디 마당 · 동측 차폐 식재 · 야외 수전',
       unitNote: '기존 쇄석길·보강블록·10평 농막 존치 연계 정리',
       amountMan: Math.round(750 * m),
+      diyAmountMan: Math.round(320 * m),
+      diyNote: '잔디·묘목 직접 식재(가족 셀프 조경) 시 약 430만 절감!',
       enabled: b.landscapeFence,
       optional: true,
     },
-    // 4. 인허가·설계·기반 인입
+
+    // === 5. 설계 · 인허가 · 가분할 · 기반 인입 ===
     {
       id: 'design-permit',
       category: 'permit',
-      name: '건축 설계·인허가·감리비',
-      unitNote: '단층 29.2평 실시설계 + 건축신고/허가 + 사용승인',
-      amountMan: Math.round(1750 * (b.grade === 'premium' ? 1.15 : 1.0)),
+      name: '건축 설계 · 인허가 · 감리비',
+      unitNote: '실시설계 + 건축허가/신고 + 사용승인',
+      amountMan: Math.round(1700 * (b.grade === 'premium' ? 1.15 : 1.0)),
       enabled: true,
       optional: false,
     },
     {
       id: 'survey-split',
       category: 'permit',
-      name: '토목 측량·가분할·개발행위허가비',
+      name: '토목 측량 · 가분할 · 개발행위허가비',
       unitNote: `300평 중 대지 ${conversionPyeong}평 가분할 측량 (10평 농막 존치 협의)`,
       amountMan: 600,
       enabled: true,
@@ -231,51 +379,72 @@ export function calculateBudget(
       id: 'farmland-fee',
       category: 'permit',
       name: '농지보전부담금 (대지 전용 면적 비례)',
-      unitNote: `${conversionPyeong}평 (${Math.round(conversionSqm)}㎡) 전용 기준 · 전체 전용 대비 약 ${farmlandTaxSavedMan.toLocaleString()}만 원 절감`,
+      unitNote: `${conversionPyeong}평 (${Math.round(conversionSqm)}㎡) 전용 · 전체 전용 대비 약 ${farmlandTaxSavedMan.toLocaleString()}만 원 절감`,
       amountMan: farmlandFeeMan,
       enabled: true,
       optional: false,
-      tip: '개별공시지가 30% 적용 (포천 화현면 추정치, 실제 고지서 기준 변동)',
     },
     {
       id: 'utilities',
       category: 'permit',
       name: '상수도/지하수 · 정화조 · 전기/통신 인입비',
-      unitNote: '단독주택 기반시설 인입 및 보일러 연료탱크(LPG/기름)',
+      unitNote: '단독주택 기반시설 인입 및 보일러 연료탱크',
       amountMan: 1050,
       enabled: true,
       optional: false,
     },
   ];
 
-  const activeConstruction = items
-    .filter((i) => i.enabled && (i.category === 'structure' || i.category === 'option' || i.category === 'civil'))
-    .reduce((acc, i) => acc + i.amountMan, 0);
+  // Apply DIY / direct-order savings
+  const enriched = rawItems.map((item) => {
+    const isDiy = Boolean(item.diyAmountMan !== undefined && b.diyModes[item.id]);
+    const effectiveMan = isDiy && item.diyAmountMan !== undefined ? item.diyAmountMan : item.amountMan;
+    const diySavedMan = item.enabled && isDiy ? item.amountMan - effectiveMan : 0;
+    return { ...item, effectiveMan, isDiy, diySavedMan };
+  });
 
-  const activePermit = items
+  const activeConstruction = enriched
+    .filter(
+      (i) =>
+        i.enabled &&
+        (i.category === 'structure' ||
+          i.category === 'interior' ||
+          i.category === 'option' ||
+          i.category === 'civil')
+    )
+    .reduce((acc, i) => acc + i.effectiveMan, 0);
+
+  const activePermit = enriched
     .filter((i) => i.enabled && i.category === 'permit')
-    .reduce((acc, i) => acc + i.amountMan, 0);
+    .reduce((acc, i) => acc + i.effectiveMan, 0);
 
-  // Acquisition tax + registration (~3.16% of construction cost)
+  const totalDiySavedMan = enriched.reduce((acc, i) => acc + i.diySavedMan, 0);
+
   const acquisitionTaxMan = Math.round(activeConstruction * 0.0316);
-  items.push({
+  enriched.push({
     id: 'acq-tax',
     category: 'tax',
     name: '취득세 및 소유권 보존등기 제비용 (약 3.16%)',
-    unitNote: '신축 주택 과세표준 기준 추정',
+    unitNote: '신축 주택 과세표준 기준 추정 (농촌주택개량 시 최대 280만 감면 가능)',
     amountMan: acquisitionTaxMan,
+    effectiveMan: acquisitionTaxMan,
+    isDiy: false,
+    diySavedMan: 0,
     enabled: true,
     optional: false,
   });
 
   const contingencyMan = Math.round((activeConstruction * b.contingencyPct) / 100);
   if (b.contingencyPct > 0) {
-    items.push({
+    enriched.push({
       id: 'contingency',
       category: 'tax',
       name: `예비비 (공사비의 ${b.contingencyPct}%)`,
       unitNote: '지반·자재 단가 변동 및 현장 추가 공종 대비',
       amountMan: contingencyMan,
+      effectiveMan: contingencyMan,
+      isDiy: false,
+      diySavedMan: 0,
       enabled: true,
       optional: false,
     });
@@ -283,21 +452,30 @@ export function calculateBudget(
 
   const totalMan = activeConstruction + activePermit + acquisitionTaxMan + contingencyMan;
 
-  // Compute comparison total for the other structural option
-  const otherDiff =
-    (structure === 'option1' ? 1 : -1) *
-    (Math.round(HOUSE_PYEONG * (1050 - 810) * m) + (hasAttic ? Math.round(1300 * m) : 0));
-  const otherTotal = Math.round(totalMan + otherDiff * (1 + 0.0316 + b.contingencyPct / 100));
+  // Comparison total for the other structural option (1안 vs 2안)
+  const framingDiff = Math.round((9600 - 5100) * areaScale * m);
+  const extDiff =
+    archStyle === 'ando' || archStyle === 'hanokModern' || archStyle === 'passiveShed'
+      ? Math.round((3400 - 2650) * areaScale * m)
+      : 0;
+  const atticDiff = hasAttic ? Math.round(1300 * m) : 0;
+  const sign = isRC ? -1 : 1;
+  const otherTotal = Math.round(
+    totalMan + sign * (framingDiff + extDiff + atticDiff) * (1 + 0.0316 + b.contingencyPct / 100)
+  );
+
+  void styleDelta;
 
   return {
-    items,
+    items: enriched,
     totalMan,
     subtotalConstructionMan: activeConstruction,
     taxAndPermitMan: activePermit + acquisitionTaxMan,
     contingencyMan,
     farmlandTaxSavedMan,
-    option1TotalMan: structure === 'option1' ? totalMan : otherTotal,
-    option2TotalMan: structure === 'option2' ? totalMan : otherTotal,
+    totalDiySavedMan,
+    option1TotalMan: isRC ? otherTotal : totalMan,
+    option2TotalMan: isRC ? totalMan : otherTotal,
   };
 }
 
