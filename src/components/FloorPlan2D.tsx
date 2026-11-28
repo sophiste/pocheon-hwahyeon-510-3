@@ -266,10 +266,13 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           <line x1={12.75} y1={D} x2={12.75} y2={D - 0.95} stroke="#78350f" strokeWidth="0.09" />
           <path d={`M 12.75 ${D - 0.95} A 0.95 0.95 0 0 1 13.70 ${D}`} fill="none" stroke="#92400e" strokeWidth="0.045" strokeDasharray="0.12 0.08" />
 
-          {/* 2. 현관 중문 (Sunroom -> Living, 0mm 슬라이딩 중문) */}
-          <line x1={12.2} y1={3.35} x2={12.2} y2={4.55} stroke="#faf9f6" strokeWidth="0.2" />
+          {/* 2. 현관 중문 (Sunroom -> Living, 0mm 3연동 슬라이딩 중문) */}
+          <line x1={12.2} y1={3.35} x2={12.2} y2={4.7} stroke="#faf9f6" strokeWidth="0.22" />
           <line x1={12.14} y1={3.35} x2={12.14} y2={4.15} stroke="#78350f" strokeWidth="0.09" />
-          <line x1={12.26} y1={3.85} x2={12.26} y2={4.55} stroke="#78350f" strokeWidth="0.09" />
+          <line x1={12.26} y1={3.9} x2={12.26} y2={4.7} stroke="#78350f" strokeWidth="0.09" />
+          <text x={11.88} y={4.08} fontSize="0.21" fontWeight="700" fill="#78350f" textAnchor="end">
+            중문
+          </text>
 
           {/* 3. 공용 화장실 문 (Living -> Public Bath) */}
           <line x1={12.2} y1={1.55} x2={12.2} y2={2.35} stroke="#faf9f6" strokeWidth="0.18" />

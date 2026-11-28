@@ -895,6 +895,18 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     addPartition(12.15, 0.35, 0.14, 1.2);
     addDoorHeader(12.15, 1.55, 0.14, 0.8);
 
+    // Entry Sunroom <-> Living Room divider WITH 3연동 슬라이딩 유리 중문 (x = 12.15, z = 2.5~6.6)!
+    addPartition(12.15, 2.5, 0.14, 0.85);
+    addDoorHeader(12.15, 3.35, 0.14, 1.35);
+    addPartition(12.15, 4.7, 0.14, 1.9);
+    // 3연동 슬라이딩 중문 (dark slim aluminum frame + translucent glass panels)
+    const jungmunFrame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.15, 1.35), materials.darkFrame);
+    jungmunFrame.position.set(ox + 12.22, 0.24 + 1.075, oz + 4.025);
+    houseDynamicGroup.add(jungmunFrame);
+    const jungmunGlass = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.92, 1.12), materials.glass);
+    jungmunGlass.position.set(ox + 12.22, 0.24 + 1.08, oz + 4.025);
+    houseDynamicGroup.add(jungmunGlass);
+
     const furnWood = new THREE.MeshStandardMaterial({ color: '#8f6b47', roughness: 0.7 });
     const furnFabric = new THREE.MeshStandardMaterial({ color: '#d8d2c7', roughness: 0.9 });
     const kitchenMat = new THREE.MeshStandardMaterial({ color: '#e5e7eb', roughness: 0.5 });
