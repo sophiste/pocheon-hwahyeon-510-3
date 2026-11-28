@@ -38,14 +38,31 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           </pattern>
         </defs>
 
-        {/* North Garden & Nongmak Connection Banner */}
+        {/* North Garden, Outdoor Mudroom Faucet & Exterior Mechanical Room */}
         <g>
-          <rect x={3.2} y={-1.65} width={3.2} height={1.25} fill="#e4eadc" stroke="#65a30d" strokeWidth="0.05" strokeDasharray="0.16 0.1" />
-          <text x={4.8} y={-1.1} fontSize="0.28" fontWeight="700" fill="#3f6212" textAnchor="middle">
-            ↑ 북측 넓은 텃밭 · 기존 농막 직결
+          <rect x={2.8} y={-1.7} width={3.4} height={1.25} fill="#e4eadc" stroke="#65a30d" strokeWidth="0.05" strokeDasharray="0.16 0.1" />
+          <text x={4.5} y={-1.15} fontSize="0.26" fontWeight="700" fill="#3f6212" textAnchor="middle">
+            ↑ 북측 텃밭 · 농막 직결 (보조출입문)
           </text>
-          <text x={4.8} y={-0.68} fontSize="0.22" fill="#4d7c0f" textAnchor="middle">
-            (다용도실 외부 보조 출입문)
+          <text x={4.5} y={-0.75} fontSize="0.21" fill="#4d7c0f" textAnchor="middle">
+            외부 흙털이 온수 부동전 · 장화 세척장
+          </text>
+          {/* Outdoor Frost-Free Faucet Symbol */}
+          <circle cx={3.55} cy={-0.25} r={0.14} fill="#0284c7" stroke="#ffffff" strokeWidth="0.04" />
+          <text x={3.55} y={-0.02} fontSize="0.16" fontWeight="700" fill="#0369a1" textAnchor="middle">
+            부동전
+          </text>
+
+          {/* 6. Exterior-Only Mechanical / Boiler / Solar Inverter Closet */}
+          <rect x={7.0} y={-1.05} width={2.45} height={1.05} fill="#e2e8f0" stroke="#334155" strokeWidth="0.07" />
+          <line x1={7.85} y1={-1.05} x2={8.6} y2={-1.05} stroke="#faf9f6" strokeWidth="0.14" />
+          <line x1={7.85} y1={-1.05} x2={7.85} y2={-1.72} stroke="#334155" strokeWidth="0.07" />
+          <path d="M 7.85 -1.72 A 0.67 0.67 0 0 1 8.52 -1.05" fill="none" stroke="#475569" strokeWidth="0.04" strokeDasharray="0.1 0.08" />
+          <text x={8.22} y={-0.58} fontSize="0.21" fontWeight="700" fill="#1e293b" textAnchor="middle">
+            외부 전용 기계실
+          </text>
+          <text x={8.22} y={-0.28} fontSize="0.16" fill="#475569" textAnchor="middle">
+            보일러·인버터·분배기(무소음)
           </text>
         </g>
 
@@ -138,10 +155,13 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           <rect x={1.75} y={0.25} width={1.25} height={0.9} fill="#e0f2fe" />
           <circle cx={2.6} cy={1.85} r={0.24} />
 
-          {/* Utility / Boiler Room */}
-          <rect x={3.38} y={0.28} width={0.75} height={0.65} fill="#cbd5e1" />
-          <rect x={4.2} y={0.28} width={0.75} height={0.65} fill="#cbd5e1" />
-          <rect x={5.05} y={0.28} width={0.65} height={0.65} fill="#e2e8f0" />
+          {/* Utility / Sub-Kitchen (보조주방 2구 인덕션·싱크볼 + 김치냉장고·세탁기) */}
+          <rect x={3.38} y={0.28} width={0.72} height={0.65} fill="#cbd5e1" />
+          <rect x={5.18} y={0.28} width={0.72} height={0.65} fill="#cbd5e1" />
+          <rect x={3.38} y={1.25} width={1.85} height={0.58} fill="#dbeafe" stroke="#475569" strokeWidth="0.04" />
+          <text x={4.3} y={1.6} fontSize="0.17" fontWeight="700" fill="#1e3a8a" textAnchor="middle">
+            보조주방 (2구·싱크)
+          </text>
 
           {/* Guest Room / Study */}
           <rect x={3.45} y={3.45} width={1.45} height={0.65} rx="0.05" />
@@ -166,13 +186,28 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           <rect x={7.3} y={4.55} width={3.1} height={0.85} rx="0.1" />
           <rect x={8.1} y={5.6} width={1.5} height={0.55} rx="0.06" />
 
-          {/* Public Bathroom */}
+          {/* Public Bathroom + External Dry Vanity (건식 세면대 분리) */}
           <rect x={12.45} y={0.28} width={0.95} height={0.8} fill="#e0f2fe" />
           <circle cx={13.55} cy={1.65} r={0.22} />
+          <rect x={11.62} y={1.72} width={0.54} height={0.76} rx="0.06" fill="#e0f2fe" stroke="#0284c7" strokeWidth="0.05" />
+          <circle cx={11.89} cy={2.1} r={0.14} fill="#ffffff" stroke="#0284c7" strokeWidth="0.04" />
+          <text x={11.52} y={2.15} fontSize="0.16" fontWeight="700" fill="#0369a1" textAnchor="end">
+            건식세면대
+          </text>
 
-          {/* Entry Sunroom Shoe Bench & Planters */}
-          <rect x={12.4} y={2.8} width={0.55} height={1.6} fill="#cbd5e1" />
+          {/* Entry Sunroom: 42cm Built-in Shoe Bench & Planters */}
+          <rect x={12.4} y={2.8} width={0.55} height={1.45} fill="#cbd5e1" />
+          <rect x={12.4} y={4.95} width={0.55} height={1.15} rx="0.06" fill="#fde68a" stroke="#b45309" strokeWidth="0.05" />
+          <text x={12.68} y={5.58} fontSize="0.16" fontWeight="700" fill="#78350f" textAnchor="middle">
+            42cm벤치
+          </text>
           <circle cx={13.65} cy={6.15} r={0.25} fill="#86efac" stroke="#15803d" />
+
+          {/* Living Room Smart Wallpad (월패드: CCTV·인터폰·보일러·일괄소등) */}
+          <rect x={11.96} y={2.75} width={0.18} height={0.52} rx="0.04" fill="#4f46e5" stroke="#ffffff" strokeWidth="0.03" />
+          <text x={11.85} y={3.06} fontSize="0.18" fontWeight="700" fill="#4338ca" textAnchor="end">
+            월패드(CCTV·보일러)
+          </text>
         </g>
 
         {/* Optional Starry Attic Fixed Stair + Overhead Loft Projection */}
@@ -274,10 +309,18 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
             중문
           </text>
 
-          {/* 3. 공용 화장실 문 (Living -> Public Bath) */}
-          <line x1={12.2} y1={1.55} x2={12.2} y2={2.35} stroke="#faf9f6" strokeWidth="0.18" />
-          <line x1={12.2} y1={1.55} x2={12.95} y2={1.55} stroke="#78350f" strokeWidth="0.08" />
-          <path d="M 12.95 1.55 A 0.78 0.78 0 0 1 12.2 2.33" fill="none" stroke="#92400e" strokeWidth="0.045" strokeDasharray="0.12 0.08" />
+          {/* 2-B. 현관 -> 주방 팬트리 직결 통로문 (코스트코 장보기 동선) */}
+          <line x1={12.2} y1={2.58} x2={12.2} y2={3.2} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={12.2} y1={2.58} x2={12.78} y2={2.58} stroke="#0f766e" strokeWidth="0.07" />
+          <path d="M 12.78 2.58 A 0.58 0.58 0 0 1 12.2 3.16" fill="none" stroke="#0f766e" strokeWidth="0.04" strokeDasharray="0.1 0.08" />
+          <text x={12.95} y={2.72} fontSize="0.16" fontWeight="700" fill="#0f766e">
+            팬트리직결
+          </text>
+
+          {/* 3. 공용 화장실 문 (Living -> Public Bath, shifted north for external dry vanity) */}
+          <line x1={12.2} y1={0.95} x2={12.2} y2={1.68} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={12.2} y1={0.95} x2={12.92} y2={0.95} stroke="#78350f" strokeWidth="0.08" />
+          <path d="M 12.92 0.95 A 0.72 0.72 0 0 1 12.2 1.67" fill="none" stroke="#92400e" strokeWidth="0.045" strokeDasharray="0.12 0.08" />
 
           {/* 4. 다용도실 문 (Kitchen -> Utility) */}
           <line x1={6.4} y1={1.15} x2={6.4} y2={2.05} stroke="#faf9f6" strokeWidth="0.18" />
@@ -314,14 +357,15 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
               { x: 2.38, y: 3.15, tag: '2구·3로' },
               { x: 2.95, y: 5.5, tag: '4구·TV' },
               { x: 0.42, y: 6.2, tag: 'AC' },
-              // Dress & En-suite Bath: waterproof outlet near sink + bidet
+              // Dress & En-suite Bath: waterproof outlet near sink + bidet + ceiling heater/floor heating
               { x: 2.85, y: 1.55, tag: '방우' },
+              { x: 2.3, y: 0.75, tag: '온풍·난방' },
               { x: 0.45, y: 1.45, tag: '스타일러' },
-              // Utility / Boiler: dedicated 20A lines for Kimchi fridge, Freezer, Washer/Dryer, Boiler
+              // Utility / Sub-Kitchen: dedicated 20A lines for Kimchi fridge, Washer/Dryer, Sub-Induction
               { x: 3.75, y: 0.45, tag: '20A김치' },
-              { x: 4.55, y: 0.45, tag: '20A냉동' },
-              { x: 5.4, y: 0.45, tag: '20A세탁' },
-              { x: 6.1, y: 0.75, tag: '보일러' },
+              { x: 5.5, y: 0.45, tag: '20A세탁' },
+              { x: 4.3, y: 1.35, tag: '20A보조인덕' },
+              { x: 8.2, y: -0.45, tag: '보일러·태양광' },
               // Guest Room / Study: desk LAN+4-port, daybed charger
               { x: 3.45, y: 3.75, tag: '4구·LAN' },
               { x: 5.95, y: 5.4, tag: '2구' },
@@ -330,22 +374,33 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
               { x: 9.0, y: 0.5, tag: '30A인덕' },
               { x: 10.9, y: 0.5, tag: '밥솥·전자' },
               { x: 8.75, y: 3.0, tag: '바닥2구' },
-              // Living Room: TV/LAN 4-port, Sofa USB, Aircon, Exterior waterproof outlet on terrace
+              // Living Room: TV/LAN 4-port, Wallpad IoT hub, Aircon, Exterior waterproof outlet on terrace
               { x: 6.62, y: 5.1, tag: '4구·LAN' },
+              { x: 11.98, y: 3.05, tag: '월패드·CCTV' },
               { x: 11.75, y: 4.9, tag: 'AC' },
               { x: 9.0, y: 6.95, tag: '외부방우' },
-              // Public Bath: Bidet waterproof
+              // Public Bath: Bidet waterproof + ceiling heater/floor heating
               { x: 13.75, y: 1.25, tag: '방우' },
-              // Entry Sunroom: Master all-off switch + robot vacuum/charger
+              { x: 13.0, y: 0.7, tag: '온풍·난방' },
+              // Entry Sunroom: Master all-off switch + outdoor intercom/CCTV + exterior outlet
               { x: 12.45, y: 4.65, tag: '일괄소등' },
               { x: 13.85, y: 3.2, tag: '외부2구' },
+              { x: 13.85, y: 6.72, tag: '인터폰·CCTV' },
             ].map((pt, idx) => (
               <g key={`el-${idx}`}>
                 <circle
                   cx={pt.x}
                   cy={pt.y}
                   r={0.14}
-                  fill={pt.tag.includes('20A') || pt.tag.includes('30A') ? '#dc2626' : pt.tag.includes('일괄') ? '#7c3aed' : '#2563eb'}
+                  fill={
+                    pt.tag.includes('20A') || pt.tag.includes('30A')
+                      ? '#dc2626'
+                      : pt.tag.includes('일괄') || pt.tag.includes('월패드') || pt.tag.includes('CCTV')
+                        ? '#7c3aed'
+                        : pt.tag.includes('온풍')
+                          ? '#ea580c'
+                          : '#2563eb'
+                  }
                   stroke="#ffffff"
                   strokeWidth="0.03"
                 />
@@ -409,18 +464,30 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           상부 천창 (Skylight 자연광 벽면)
         </text>
 
-        {/* 1.15m South Cantilever Eave Projection Line */}
+        {/* 1.4m Deep South Cantilever Eave & Semi-Outdoor Winter Sunroom Zone */}
+        <rect
+          x={6.4}
+          y={D}
+          width={5.6}
+          height={1.4}
+          fill="#fef9c3"
+          fillOpacity="0.28"
+          stroke="#ca8a04"
+          strokeWidth="0.05"
+          strokeDasharray="0.18 0.12"
+          pointerEvents="none"
+        />
         <line
           x1={-0.35}
-          y1={D + 1.15}
+          y1={D + 1.4}
           x2={W + 0.35}
-          y2={D + 1.15}
+          y2={D + 1.4}
           stroke="#475569"
           strokeWidth="0.06"
           strokeDasharray="0.28 0.18"
         />
-        <text x={11.8} y={D + 1.05} fontSize="0.22" fill="#475569" textAnchor="end">
-          깊은 처마선 (1.15m 캔틸레버)
+        <text x={11.8} y={D + 1.3} fontSize="0.22" fontWeight="700" fill="#854d0e" textAnchor="end">
+          깊은 처마 1.4m · 반외부 썬룸(겨울 온실) 확장존
         </text>
 
         {/* Barrier-Free Zero-Threshold Route Overlay */}
