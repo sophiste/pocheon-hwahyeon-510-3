@@ -15,7 +15,13 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
     <div className="plan-canvas-wrap">
       <div className="plan-floating-badge">
         <span>
-          단층 29.2평 평면도 (3-Bay 남향 · 96.6㎡{config.hasAttic ? ' + 별자리 다락 5.5평' : ''})
+          단층 29.2평 평면도 (3-Bay 남향 · 96.6㎡
+          {config.atticMode === 'ladder'
+            ? ' + 사다리 창고 다락 4.5평'
+            : config.atticMode === 'stair'
+              ? ' + 별자리 다락 5.5평'
+              : ''}
+          )
         </span>
         <span className="badge-sub">
           서측 4층 빌라 차단벽 · 북측 텃밭 보조출입 · 전 구간 단차 0mm
@@ -210,8 +216,42 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           </text>
         </g>
 
-        {/* Optional Starry Attic Fixed Stair + Overhead Loft Projection */}
-        {config.hasAttic && (
+        {/* Optional Attic Overlay: Folding-Ladder Storage Attic (4.5평) OR Starry Fixed-Stair Attic (5.5평) */}
+        {config.atticMode === 'ladder' && (
+          <g pointerEvents="none">
+            <rect
+              x={3.25}
+              y={0.32}
+              width={3.1}
+              height={2.75}
+              fill="#e0f2fe"
+              fillOpacity="0.32"
+              stroke="#0284c7"
+              strokeWidth="0.09"
+              strokeDasharray="0.22 0.12"
+            />
+            {/* Folding Attic Ladder Ceiling Hatch in Corridor */}
+            <rect x={4.15} y={2.25} width={1.25} height={0.65} fill="#bae6fd" stroke="#0369a1" strokeWidth="0.07" />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <line
+                key={`rung-${i}`}
+                x1={4.3 + i * 0.23}
+                y1={2.32}
+                x2={4.3 + i * 0.23}
+                y2={2.83}
+                stroke="#0369a1"
+                strokeWidth="0.04"
+              />
+            ))}
+            <text x={4.8} y={1.1} fontSize="0.23" fontWeight="700" fill="#0369a1" textAnchor="middle">
+              ★ 후면 사다리 창고 다락 (4.5평)
+            </text>
+            <text x={4.8} y={2.12} fontSize="0.18" fontWeight="600" fill="#0c4a6e" textAnchor="middle">
+              패시브 고기밀 접이식 천장 사다리 (1층 0평 차지)
+            </text>
+          </g>
+        )}
+        {config.atticMode === 'stair' && (
           <g pointerEvents="none">
             <rect
               x={3.2}

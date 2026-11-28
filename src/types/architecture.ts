@@ -10,6 +10,8 @@ export type ArchitectureStyle =
 
 export type EcoHeatingOption = 'boiler' | 'geothermal' | 'solarHybrid';
 
+export type AtticMode = 'none' | 'ladder' | 'stair';
+
 export type ViewMode = '3d' | 'site' | 'floor' | 'split' | 'budget';
 
 export type BudgetGrade = 'economy' | 'standard' | 'premium';
@@ -47,7 +49,9 @@ export interface ViewerConfig {
   solarHour: number; // 6.0 to 19.0
   /** Night starry sky mode */
   nightMode: boolean;
-  /** Optional 5.5평 starry-sky attic (별자리 다락방) */
+  /** Optional attic mode: none | ladder (4.5평 folding-ladder storage) | stair (5.5평 starry-sky attic) */
+  atticMode: AtticMode;
+  /** Derived convenience flag (true when atticMode !== 'none') */
   hasAttic: boolean;
   /** Optional Outdoor Kitchen & BBQ Pergola between house and 10-pyeong nongmak */
   hasOutdoorKitchen: boolean;

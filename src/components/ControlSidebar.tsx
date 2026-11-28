@@ -160,6 +160,34 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           </p>
         </div>
 
+        <div className="control-row">
+          <div className="control-label">
+            <span>다락방 옵션 (경사지붕 서비스 면적 · 세금無)</span>
+          </div>
+          <div className="segmented-control three">
+            {(
+              [
+                { id: 'none', label: '다락 없음' },
+                { id: 'ladder', label: '사다리 창고(+650만)' },
+                { id: 'stair', label: '별자리 다락(+5.5평)' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                className={config.atticMode === opt.id ? 'active' : ''}
+                onClick={() => onUpdateConfig({ atticMode: opt.id })}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          {config.atticMode === 'ladder' && (
+            <p className="solar-note">
+              다용도실·복도 상부 <strong>4.5평 창고</strong> + 패시브 고기밀 접이식 천장 사다리 (1층 면적 0평 차지)
+            </p>
+          )}
+        </div>
+
         <div className="toggle-grid">
           <button
             className={config.windowStyle === 'framed' ? 'toggle-btn active' : 'toggle-btn'}
@@ -176,13 +204,6 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           >
             <Layers size={13} />
             <span>{config.hasWaterBasin ? '수공간(연못) ON' : '현무암 정원(물X)'}</span>
-          </button>
-          <button
-            className={config.hasAttic ? 'toggle-btn active' : 'toggle-btn'}
-            onClick={() => onUpdateConfig({ hasAttic: !config.hasAttic })}
-          >
-            <Sparkles size={13} />
-            <span>별자리 다락 (+5.5평)</span>
           </button>
           <button
             className={config.hasOutdoorKitchen ? 'toggle-btn active' : 'toggle-btn'}

@@ -1,5 +1,6 @@
 import {
   ArchitectureStyle,
+  AtticMode,
   BudgetGrade,
   EcoHeatingOption,
   StructuralOption,
@@ -80,7 +81,8 @@ export function calculateBudget(
   ecoHeating: EcoHeatingOption = 'solarHybrid',
   hasOutdoorKitchen = true,
   hasWaterBasin = false,
-  windowStyle: 'framed' | 'full' = 'framed'
+  windowStyle: 'framed' | 'full' = 'framed',
+  atticMode: AtticMode = hasAttic ? 'stair' : 'none'
 ): {
   items: (BudgetItem & { effectiveMan: number; isDiy: boolean; diySavedMan: number })[];
   totalMan: number;
@@ -281,12 +283,25 @@ export function calculateBudget(
       tip: ecoSpec.summary,
     },
     {
+      id: 'attic-ladder',
+      category: 'option',
+      name: '후면 사다리 창고 다락방 (+4.5평 · 패시브 고기밀 접이식 사다리)',
+      unitNote: '다용도실·복도 상부 경사지붕 여유공간 + 파크로(FAKRO) 고단열 천장 사다리 + 환기창',
+      amountMan: Math.round(650 * m),
+      diyAmountMan: Math.round(480 * m),
+      diyNote: '합판 마감·사다리 직구 시 약 170만 절감 (1층 면적 0평 차지 · 세금 미산입)',
+      enabled: atticMode === 'ladder',
+      optional: true,
+      linkedTo: 'attic',
+      tip: '경사지붕 평균고 1.8m 이하 합법 서비스 면적 — 70대 어르신 대신 자녀가 짐 꺼내는 특대 창고',
+    },
+    {
       id: 'attic-stargazing',
       category: 'option',
       name: '별자리 다락방 (+5.5평) + 15° 경사 3중 천창 · 고정 수납계단',
-      unitNote: '전동 암막 블라인드 + 단열 슬라이딩 출입문 포함',
+      unitNote: '전동 암막 블라인드 + 단열 슬라이딩 출입문 포함 (쌍둥이 손주 아지트)',
       amountMan: atticCostMan,
-      enabled: hasAttic,
+      enabled: atticMode === 'stair',
       optional: true,
       linkedTo: 'attic',
       tip: '건축법상 바닥면적 미산입 (취득세·건폐율 증가 없음)',

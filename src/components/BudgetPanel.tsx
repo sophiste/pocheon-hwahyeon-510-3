@@ -62,12 +62,17 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     config.ecoHeating,
     config.hasOutdoorKitchen,
     config.hasWaterBasin,
-    config.windowStyle
+    config.windowStyle,
+    config.atticMode
   );
 
   const handleToggleItem = (itemId: string) => {
+    if (itemId === 'attic-ladder') {
+      onUpdateConfig({ atticMode: config.atticMode === 'ladder' ? 'none' : 'ladder' });
+      return;
+    }
     if (itemId === 'attic-stargazing') {
-      onUpdateConfig({ hasAttic: !config.hasAttic });
+      onUpdateConfig({ atticMode: config.atticMode === 'stair' ? 'none' : 'stair' });
       return;
     }
     if (itemId === 'outdoor-kitchen') {

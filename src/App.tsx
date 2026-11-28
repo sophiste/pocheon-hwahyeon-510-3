@@ -24,6 +24,7 @@ const INITIAL_CONFIG: ViewerConfig = {
   season: 'winter',
   solarHour: 13.0,
   nightMode: false,
+  atticMode: 'none',
   hasAttic: false,
   hasOutdoorKitchen: true,
   hasWaterBasin: false,
@@ -54,11 +55,20 @@ export const App: React.FC = () => {
     config.ecoHeating,
     config.hasOutdoorKitchen,
     config.hasWaterBasin,
-    config.windowStyle
+    config.windowStyle,
+    config.atticMode
   );
 
   const updateConfig = (patch: Partial<ViewerConfig>) => {
-    setConfig((prev) => ({ ...prev, ...patch }));
+    setConfig((prev) => {
+      const next = { ...prev, ...patch };
+      if (patch.atticMode !== undefined) {
+        next.hasAttic = patch.atticMode !== 'none';
+      } else if (patch.hasAttic !== undefined) {
+        next.atticMode = patch.hasAttic ? (prev.atticMode === 'none' ? 'stair' : prev.atticMode) : 'none';
+      }
+      return next;
+    });
   };
 
   const updateBudget = (patch: Partial<BudgetToggleState>) => {
@@ -67,7 +77,12 @@ export const App: React.FC = () => {
 
   const handleSelectCamera = (preset: CameraPreset) => {
     if (preset === 'attic') {
-      setConfig((prev) => ({ ...prev, hasAttic: true, nightMode: true }));
+      setConfig((prev) => ({
+        ...prev,
+        atticMode: prev.atticMode === 'none' ? 'stair' : prev.atticMode,
+        hasAttic: true,
+        nightMode: true,
+      }));
     }
     setCameraPreset(preset);
     setCameraTrigger((n) => n + 1);
