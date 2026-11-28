@@ -1,6 +1,12 @@
 export type StructuralOption = 'option1' | 'option2';
 
-export type ArchitectureStyle = 'ando' | 'hanokModern' | 'passiveShed';
+export type ArchitectureStyle =
+  | 'ando'
+  | 'hanokModern'
+  | 'passiveShed'
+  | 'geniusPavilion'
+  | 'yooCourtyard'
+  | 'localApt';
 
 export type EcoHeatingOption = 'boiler' | 'geothermal' | 'solarHybrid';
 

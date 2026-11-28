@@ -14,8 +14,10 @@ import { CameraPreset, ViewerConfig } from '../types/architecture';
 import {
   createAndoConcreteTexture,
   createBoardFormedTexture,
+  createBrickTexture,
   createGravelTexture,
   createTimberTexture,
+  createZincTexture,
 } from '../utils/textures';
 
 interface Scene3DProps {
@@ -90,8 +92,12 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       andoConcrete: THREE.MeshStandardMaterial;
       boardConcrete: THREE.MeshStandardMaterial;
       timberExterior: THREE.MeshStandardMaterial;
+      zincSiding: THREE.MeshStandardMaterial;
+      warmBrick: THREE.MeshStandardMaterial;
+      greyBrick: THREE.MeshStandardMaterial;
       oakInterior: THREE.MeshStandardMaterial;
       darkFrame: THREE.MeshStandardMaterial;
+      whiteFrame: THREE.MeshStandardMaterial;
       glass: THREE.MeshPhysicalMaterial;
     };
   } | null>(null);
@@ -177,6 +183,9 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     const andoTex = createAndoConcreteTexture(3.2, 1.1);
     const boardTex = createBoardFormedTexture(3.0, 1.1);
     const timberTex = createTimberTexture('#ad865f', 4.0, 1.4);
+    const zincTex = createZincTexture(5.0, 1.5);
+    const warmBrickTex = createBrickTexture('#9e644e', 5.0, 2.0);
+    const greyBrickTex = createBrickTexture('#8b8680', 5.0, 2.0);
     const oakTex = createTimberTexture('#cfa97e', 5.0, 3.0);
     const gravelTex = createGravelTexture(3.0, 8.0);
 
@@ -184,8 +193,12 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       andoConcrete: new THREE.MeshStandardMaterial({ map: andoTex, roughness: 0.78, metalness: 0.04 }),
       boardConcrete: new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.86, metalness: 0.03 }),
       timberExterior: new THREE.MeshStandardMaterial({ map: timberTex, roughness: 0.72, metalness: 0.02 }),
+      zincSiding: new THREE.MeshStandardMaterial({ map: zincTex, roughness: 0.55, metalness: 0.25 }),
+      warmBrick: new THREE.MeshStandardMaterial({ map: warmBrickTex, roughness: 0.88, metalness: 0.02 }),
+      greyBrick: new THREE.MeshStandardMaterial({ map: greyBrickTex, roughness: 0.88, metalness: 0.02 }),
       oakInterior: new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.62, metalness: 0.02 }),
       darkFrame: new THREE.MeshStandardMaterial({ color: '#22262b', roughness: 0.45, metalness: 0.4 }),
+      whiteFrame: new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.4, metalness: 0.1 }),
       glass: new THREE.MeshPhysicalMaterial({
         color: '#c9e6f2',
         transparent: true,
@@ -847,8 +860,31 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     const H = HOUSE_SIZE.wallHeight;
     const isOpt2 = config.structure === 'option2';
 
-    const mainExteriorMat = isOpt2 ? materials.andoConcrete : materials.timberExterior;
-    const accentConcreteMat = isOpt2 ? materials.andoConcrete : materials.boardConcrete;
+    // Select exterior wall material by architectural competition style!
+    const style = config.archStyle;
+    const mainExteriorMat =
+      style === 'geniusPavilion'
+        ? materials.zincSiding
+        : style === 'yooCourtyard'
+        ? materials.warmBrick
+        : style === 'localApt'
+        ? materials.greyBrick
+        : isOpt2
+        ? materials.andoConcrete
+        : materials.timberExterior;
+
+    const accentConcreteMat =
+      style === 'geniusPavilion'
+        ? materials.zincSiding
+        : style === 'yooCourtyard'
+        ? materials.warmBrick
+        : style === 'localApt'
+        ? materials.greyBrick
+        : isOpt2
+        ? materials.andoConcrete
+        : materials.boardConcrete;
+
+    const windowFrameMat = style === 'localApt' ? materials.whiteFrame : materials.darkFrame;
 
     const slab = new THREE.Mesh(new THREE.BoxGeometry(hw, 0.24, hd), materials.oakInterior);
     slab.position.set(0, 0.12, 0);
@@ -890,11 +926,11 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       glassPane.position.set(cx, 0.24 + (H - 0.35) / 2, oz + hd - 0.14);
       houseDynamicGroup.add(glassPane);
 
-      const topFrame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, 0.16), materials.darkFrame);
+      const topFrame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, 0.16), windowFrameMat);
       topFrame.position.set(cx, 0.24 + H - 0.26, oz + hd - 0.14);
       houseDynamicGroup.add(topFrame);
 
-      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, H - 0.35, 0.14), materials.darkFrame);
+      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, H - 0.35, 0.14), windowFrameMat);
       mullion.position.set(cx, 0.24 + (H - 0.35) / 2, oz + hd - 0.14);
       houseDynamicGroup.add(mullion);
     });
@@ -982,7 +1018,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     const roofThick = HOUSE_SIZE.roofThickness;
     const roofY = 0.24 + H + roofThick / 2;
 
-    if (config.archStyle === 'ando') {
+    if (config.archStyle === 'ando' || config.archStyle === 'yooCourtyard') {
       const roofNorth = new THREE.Mesh(new THREE.BoxGeometry(roofW, roofThick, 0.95), accentConcreteMat);
       roofNorth.position.set(0, roofY, oz - 0.35 + 0.475);
       roofNorth.castShadow = true;
@@ -1035,7 +1071,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       toenmaru.position.set(0, 0.22, oz + hd + 0.7);
       toenmaru.receiveShadow = true;
       houseDynamicGroup.add(toenmaru);
-    } else {
+    } else if (config.archStyle === 'passiveShed' || config.archStyle === 'geniusPavilion') {
       // Passive Shed Roof (외쪽지붕) tilted toward South + North Clerestory High Windows + 3kW Rooftop Solar Panels!
       const shedSlope = 0.21; // ~12 deg optimal rain/snow runoff & solar tilt
       const shedRoofMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.5, metalness: 0.35 });
@@ -1060,6 +1096,64 @@ export const Scene3D: React.FC<Scene3DProps> = ({
         panel.rotation.x = shedSlope;
         roofGroup.add(panel);
       }
+    }
+
+    // Extra Signature Architectural Elements for the 3 New Competition Styles!
+    if (config.archStyle === 'geniusPavilion') {
+      // ★ Genius Solution: Slim Black Steel Umbrella Canopy linking House West-South toward 10-pyeong Nongmak & Basalt Rain Garden!
+      const steelCanopy = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 8.8), materials.darkFrame);
+      steelCanopy.position.set(ox - 2.6, 0.24 + H - 0.1, oz + hd + 3.8);
+      steelCanopy.castShadow = true;
+      roofGroup.add(steelCanopy);
+      [
+        [ox - 5.1, oz + hd + 7.9],
+        [ox - 0.2, oz + hd + 7.9],
+      ].forEach(([px, pz]) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.12, H - 0.1, 0.12), materials.darkFrame);
+        col.position.set(px, 0.24 + (H - 0.1) / 2, pz);
+        col.castShadow = true;
+        houseDynamicGroup.add(col);
+      });
+      // Low dark basalt block privacy wall shielding West warehouse
+      const basaltWall = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 1.8, 11.5),
+        new THREE.MeshStandardMaterial({ color: '#4b5563', roughness: 0.92 })
+      );
+      basaltWall.position.set(ox - 5.2, 0.9, oz + hd + 2.4);
+      basaltWall.castShadow = true;
+      houseDynamicGroup.add(basaltWall);
+    } else if (config.archStyle === 'yooCourtyard') {
+      // Yoo Hyunjoon: Brick Privacy Courtyard Wall + Covered Timber Breezeway Colonnade + Large Outdoor Living Deck!
+      const brickFence = new THREE.Mesh(new THREE.BoxGeometry(0.36, 2.0, 12.0), materials.warmBrick);
+      brickFence.position.set(ox - 2.2, 1.0, oz + hd + 3.2);
+      brickFence.castShadow = true;
+      houseDynamicGroup.add(brickFence);
+
+      const breezewayRoof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 9.5), materials.darkFrame);
+      breezewayRoof.position.set(ox - 0.9, 0.24 + H - 0.2, oz + hd + 4.5);
+      breezewayRoof.castShadow = true;
+      roofGroup.add(breezewayRoof);
+
+      const outdoorDeck = new THREE.Mesh(new THREE.BoxGeometry(hw + 2.2, 0.16, 4.2), materials.oakInterior);
+      outdoorDeck.position.set(-0.6, 0.16, oz + hd + 2.1);
+      outdoorDeck.receiveShadow = true;
+      houseDynamicGroup.add(outdoorDeck);
+    } else if (config.archStyle === 'localApt') {
+      // Local Architect Standard Suburban Gable Roof (asphalt shingle)
+      const shingleMat = new THREE.MeshStandardMaterial({ color: '#44403c', roughness: 0.9 });
+      const gD = hd + 1.2;
+      const gW = hw + 0.9;
+      const gShape = new THREE.Shape();
+      gShape.moveTo(-gD / 2, 0);
+      gShape.lineTo(gD / 2, 0);
+      gShape.lineTo(0, 1.75);
+      gShape.closePath();
+      const gGeom = new THREE.ExtrudeGeometry(gShape, { depth: gW, bevelEnabled: false });
+      gGeom.translate(0, 0.24 + H - 0.05, -gW / 2);
+      gGeom.rotateY(Math.PI / 2);
+      const localRoof = new THREE.Mesh(gGeom, shingleMat);
+      localRoof.castShadow = true;
+      roofGroup.add(localRoof);
     }
 
     // Optional Starry-Sky Attic Pavilion (5.5평, 15° sloped skylight)

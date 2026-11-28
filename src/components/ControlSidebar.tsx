@@ -80,11 +80,20 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           <h3>건축 스타일 · 구조 · 친환경 난방 비교</h3>
         </div>
 
-        <div className="segmented-control three">
-          {(['ando', 'hanokModern', 'passiveShed'] as ArchitectureStyle[]).map((st) => (
+        <div className="preset-grid">
+          {(
+            [
+              'ando',
+              'hanokModern',
+              'passiveShed',
+              'geniusPavilion',
+              'yooCourtyard',
+              'localApt',
+            ] as ArchitectureStyle[]
+          ).map((st) => (
             <button
               key={st}
-              className={config.archStyle === st ? 'active' : ''}
+              className={config.archStyle === st ? 'preset-btn active' : 'preset-btn'}
               onClick={() => onUpdateConfig({ archStyle: st })}
             >
               {ARCH_STYLE_SPECS[st].shortLabel}

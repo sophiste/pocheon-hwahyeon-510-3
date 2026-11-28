@@ -175,3 +175,71 @@ export function createGravelTexture(repeatX = 6, repeatY = 3): THREE.CanvasTextu
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+/**
+ * Vertical standing-seam matte grey zinc siding texture (matches the completed 10-pyeong Nongmak!).
+ */
+export function createZincTexture(repeatX = 5, repeatY = 1.5): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#aeb5bd';
+  ctx.fillRect(0, 0, 512, 512);
+
+  const ribW = 24;
+  for (let x = 0; x < 512; x += ribW) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillRect(x, 0, 4, 512);
+    ctx.fillStyle = 'rgba(40, 46, 54, 0.34)';
+    ctx.fillRect(x + ribW - 3, 0, 3, 512);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Architectural warm terracotta / grey-brown brick texture (for Yoo Hyunjoon & Local Apt styles).
+ */
+export function createBrickTexture(
+  baseHex = '#9c6652',
+  repeatX = 5,
+  repeatY = 2
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#d6d2ca'; // mortar
+  ctx.fillRect(0, 0, 512, 512);
+
+  const rows = 16;
+  const cols = 6;
+  const rh = 512 / rows;
+  const cw = 512 / cols;
+
+  for (let r = 0; r < rows; r++) {
+    const offset = (r % 2) * (cw / 2);
+    for (let c = -1; c <= cols; c++) {
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(c * cw + offset + 2, r * rh + 2, cw - 4, rh - 4);
+      const v = Math.floor(Math.random() * 24) - 12;
+      ctx.fillStyle = v > 0 ? `rgba(255,245,235,${v * 0.008})` : `rgba(30,20,15,${-v * 0.01})`;
+      ctx.fillRect(c * cw + offset + 2, r * rh + 2, cw - 4, rh - 4);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
