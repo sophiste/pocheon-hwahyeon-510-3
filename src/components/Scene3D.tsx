@@ -85,6 +85,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     splitLineMesh: THREE.Mesh;
     nongmakGroup: THREE.Group;
     outdoorKitchenGroup: THREE.Group;
+    waterBasinGroup: THREE.Group;
+    basaltGardenGroup: THREE.Group;
     waterMesh: THREE.Mesh;
     sightlineGroup: THREE.Group;
     barrierFreeGroup: THREE.Group;
@@ -720,11 +722,12 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     const hw = HOUSE_SIZE.width;
     const hd = HOUSE_SIZE.depth;
 
-    // Shallow Reflective Water Basin & Terrace inside housePivot
+    // 1) Optional Reflective Water Basin (hidden by default)
+    const waterBasinGroup = new THREE.Group();
     const basinRim = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.18, 2.9), materials.andoConcrete);
     basinRim.position.set(-hw / 2 + 8.7, 0.09, hd / 2 + 2.65);
     basinRim.receiveShadow = true;
-    housePivot.add(basinRim);
+    waterBasinGroup.add(basinRim);
 
     const waterMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(6.1, 2.4),
@@ -740,7 +743,27 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     );
     waterMesh.rotation.x = -Math.PI / 2;
     waterMesh.position.set(-hw / 2 + 8.7, 0.19, hd / 2 + 2.65);
-    housePivot.add(waterMesh);
+    waterBasinGroup.add(waterMesh);
+    housePivot.add(waterBasinGroup);
+
+    // 2) Default Zero-Maintenance Basalt Gravel & Stepping-Stone Garden (no mosquitoes, no glare!)
+    const basaltGardenGroup = new THREE.Group();
+    const basaltBed = new THREE.Mesh(
+      new THREE.BoxGeometry(6.6, 0.08, 2.9),
+      new THREE.MeshStandardMaterial({ color: '#52525b', roughness: 0.96 })
+    );
+    basaltBed.position.set(-hw / 2 + 8.7, 0.04, hd / 2 + 2.65);
+    basaltBed.receiveShadow = true;
+    basaltGardenGroup.add(basaltBed);
+
+    const stepStoneMat = new THREE.MeshStandardMaterial({ color: '#9ca3af', roughness: 0.88 });
+    [-2.0, -0.65, 0.65, 2.0].forEach((sx) => {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.09, 0.55), stepStoneMat);
+      step.position.set(-hw / 2 + 8.7 + sx, 0.08, hd / 2 + 2.65);
+      step.receiveShadow = true;
+      basaltGardenGroup.add(step);
+    });
+    housePivot.add(basaltGardenGroup);
 
     const terrace = new THREE.Mesh(new THREE.BoxGeometry(hw + 0.4, 0.24, 1.35), materials.andoConcrete);
     terrace.position.set(0, 0.12, hd / 2 + 0.675);
@@ -804,6 +827,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       splitLineMesh,
       nongmakGroup,
       outdoorKitchenGroup,
+      waterBasinGroup,
+      basaltGardenGroup,
       waterMesh,
       sightlineGroup,
       barrierFreeGroup,
@@ -916,23 +941,59 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     });
 
     [
-      { x1: 0.4, x2: 3.04 },
-      { x1: 3.36, x2: 6.24 },
-      { x1: 6.56, x2: 12.04 },
+      { x1: 0.4, x2: 3.04, isLiving: false },
+      { x1: 3.36, x2: 6.24, isLiving: false },
+      { x1: 6.56, x2: 12.04, isLiving: true },
     ].forEach((bay) => {
       const w = bay.x2 - bay.x1;
       const cx = ox + (bay.x1 + bay.x2) / 2;
-      const glassPane = new THREE.Mesh(new THREE.BoxGeometry(w, H - 0.35, 0.08), materials.glass);
-      glassPane.position.set(cx, 0.24 + (H - 0.35) / 2, oz + hd - 0.14);
-      houseDynamicGroup.add(glassPane);
 
-      const topFrame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, 0.16), windowFrameMat);
-      topFrame.position.set(cx, 0.24 + H - 0.26, oz + hd - 0.14);
-      houseDynamicGroup.add(topFrame);
+      if (config.windowStyle === 'framed') {
+        // Glare-free, Pocheon -15℃ insulated framed windows!
+        const sillH = bay.isLiving ? 0.15 : 0.68; // 68cm insulated waist wall on Master & Study!
+        const headerH = bay.isLiving ? 0.45 : 0.55; // 45~55cm top visor wall blocks high glare!
+        const winH = H - sillH - headerH;
+        const winY = 0.24 + sillH + winH / 2;
 
-      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, H - 0.35, 0.14), windowFrameMat);
-      mullion.position.set(cx, 0.24 + (H - 0.35) / 2, oz + hd - 0.14);
-      houseDynamicGroup.add(mullion);
+        if (sillH > 0.2) {
+          const waistWall = new THREE.Mesh(new THREE.BoxGeometry(w, sillH, 0.26), mainExteriorMat);
+          waistWall.position.set(cx, 0.24 + sillH / 2, oz + hd - 0.14);
+          waistWall.castShadow = true;
+          houseDynamicGroup.add(waistWall);
+        }
+        const visorWall = new THREE.Mesh(new THREE.BoxGeometry(w, headerH, 0.26), mainExteriorMat);
+        visorWall.position.set(cx, 0.24 + H - headerH / 2, oz + hd - 0.14);
+        visorWall.castShadow = true;
+        houseDynamicGroup.add(visorWall);
+
+        const glassPane = new THREE.Mesh(new THREE.BoxGeometry(w, winH, 0.08), materials.glass);
+        glassPane.position.set(cx, winY, oz + hd - 0.14);
+        houseDynamicGroup.add(glassPane);
+
+        const topFrame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, 0.16), windowFrameMat);
+        topFrame.position.set(cx, 0.24 + sillH + winH, oz + hd - 0.14);
+        houseDynamicGroup.add(topFrame);
+
+        const botFrame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, 0.16), windowFrameMat);
+        botFrame.position.set(cx, 0.24 + sillH, oz + hd - 0.14);
+        houseDynamicGroup.add(botFrame);
+
+        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, winH, 0.14), windowFrameMat);
+        mullion.position.set(cx, winY, oz + hd - 0.14);
+        houseDynamicGroup.add(mullion);
+      } else {
+        const glassPane = new THREE.Mesh(new THREE.BoxGeometry(w, H - 0.35, 0.08), materials.glass);
+        glassPane.position.set(cx, 0.24 + (H - 0.35) / 2, oz + hd - 0.14);
+        houseDynamicGroup.add(glassPane);
+
+        const topFrame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, 0.16), windowFrameMat);
+        topFrame.position.set(cx, 0.24 + H - 0.26, oz + hd - 0.14);
+        houseDynamicGroup.add(topFrame);
+
+        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, H - 0.35, 0.14), windowFrameMat);
+        mullion.position.set(cx, 0.24 + (H - 0.35) / 2, oz + hd - 0.14);
+        houseDynamicGroup.add(mullion);
+      }
     });
 
     const sunroomSouth = new THREE.Mesh(new THREE.BoxGeometry(1.9, H - 0.2, 0.08), materials.glass);
@@ -1205,7 +1266,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     starFrameBar.position.set(atticX, atticBaseY + atticH + 0.05, atticZ);
     starFrameBar.rotation.x = slopeAngle;
     atticGroup.add(starFrameBar);
-  }, [config.structure, config.archStyle]);
+  }, [config.structure, config.archStyle, config.windowStyle]);
 
   useEffect(() => {
     const objs = sceneObjectsRef.current;
@@ -1223,6 +1284,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       splitLineMesh,
       nongmakGroup,
       outdoorKitchenGroup,
+      waterBasinGroup,
+      basaltGardenGroup,
       sightlineGroup,
       barrierFreeGroup,
     } = objs;
@@ -1240,6 +1303,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     nongmakGroup.position.set(config.nongmakPos.x, 0, config.nongmakPos.z);
     outdoorKitchenGroup.position.set(config.nongmakPos.x + 4.3, 0, config.nongmakPos.z - 2.2);
     outdoorKitchenGroup.visible = config.hasOutdoorKitchen;
+    waterBasinGroup.visible = config.hasWaterBasin;
+    basaltGardenGroup.visible = !config.hasWaterBasin;
 
     if (config.nightMode) {
       const nightColor = new THREE.Color('#0b132b');
@@ -1283,6 +1348,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     config.showRoof,
     config.hasAttic,
     config.hasOutdoorKitchen,
+    config.hasWaterBasin,
     config.nightMode,
     config.showSightlines,
     config.showBarrierFree,

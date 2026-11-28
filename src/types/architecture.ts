@@ -51,6 +51,10 @@ export interface ViewerConfig {
   hasAttic: boolean;
   /** Optional Outdoor Kitchen & BBQ Pergola between house and 10-pyeong nongmak */
   hasOutdoorKitchen: boolean;
+  /** Optional reflective water basin (default false: replaced by zero-maintenance basalt stone garden) */
+  hasWaterBasin: boolean;
+  /** Window glazing style: 'framed' (insulated waist-wall + glare-free framed windows) vs 'full' (floor-to-ceiling) */
+  windowStyle: 'framed' | 'full';
   /** Visibility & inspection toggles */
   showRoof: boolean;
   showSightlines: boolean;

@@ -24,7 +24,7 @@ export interface BudgetItem {
   diyNote?: string;
   enabled: boolean;
   optional: boolean;
-  linkedTo?: 'attic' | 'outdoorKitchen';
+  linkedTo?: 'attic' | 'outdoorKitchen' | 'waterBasin' | 'windowStyle';
   tip?: string;
 }
 
@@ -45,7 +45,7 @@ export interface BudgetToggleState {
 export const INITIAL_BUDGET_STATE: BudgetToggleState = {
   eastRetainingWall: true,
   carport2Car: true,
-  waterBasin: true,
+  waterBasin: false,
   barrierFreePkg: true,
   tripleLowEUpgrade: true,
   sunroomGlazing: true,
@@ -78,7 +78,9 @@ export function calculateBudget(
   b: BudgetToggleState,
   archStyle: ArchitectureStyle = 'ando',
   ecoHeating: EcoHeatingOption = 'solarHybrid',
-  hasOutdoorKitchen = true
+  hasOutdoorKitchen = true,
+  hasWaterBasin = false,
+  windowStyle: 'framed' | 'full' = 'framed'
 ): {
   items: (BudgetItem & { effectiveMan: number; isDiy: boolean; diySavedMan: number })[];
   totalMan: number;
@@ -190,13 +192,20 @@ export function calculateBudget(
     {
       id: 'trade-windows',
       category: 'structure',
-      name: '⑥ 창호 · 현관문 · 3연동 중문 공사',
-      unitNote: '남향 대형 창호 + 단열 현관문 + 0mm 3연동 슬라이딩 중문',
-      amountMan: Math.round(2550 * areaScale * m),
-      diyAmountMan: Math.round(2550 * areaScale * m * 0.86),
+      name:
+        windowStyle === 'framed'
+          ? '⑥ 창호 · 현관문 · 중문 (절제형 액자창 · 허리벽 단열 적용)'
+          : '⑥ 창호 · 현관문 · 중문 (바닥~천장 대형 통창 적용)',
+      unitNote:
+        windowStyle === 'framed'
+          ? '안방·서재 65cm 단열 허리벽 + 거실 운악산 액자창 + 3연동 중문 (통창 대비 -1,100만 절감)'
+          : '남향 전면 대형 통창 + 단열 현관문 + 0mm 3연동 슬라이딩 중문',
+      amountMan: Math.round((windowStyle === 'framed' ? 1650 : 2750) * areaScale * m),
+      diyAmountMan: Math.round((windowStyle === 'framed' ? 1420 : 2380) * areaScale * m),
       diyNote: '창호 대리점 직접 발주(LX/KCC/이건 등) 시 약 14% 절감',
       enabled: true,
       optional: false,
+      linkedTo: 'windowStyle',
     },
 
     // === 2. 설비 · 전기 · 실내 마감 · 가구 (셀프/직영 절감 효과 큰 영역!) ===
@@ -300,13 +309,14 @@ export function calculateBudget(
     {
       id: 'water-basin',
       category: 'option',
-      name: '안도 다다오 얕은 수공간(Water Basin) + 남측 테라스',
-      unitNote: '6.2m × 2.6m 수면 반사 연못 + 방수·순환펌프 (또는 현무암 빗물정원 대체 가능)',
+      name: '안도 다다오 얕은 수공간(연못) — 선택 옵션',
+      unitNote: '기본 제외(현무암 자갈·디딤석 정원 적용) · 모기/청소/동파 부담 없는 실용 마당 권장',
       amountMan: Math.round(820 * m),
       diyAmountMan: Math.round(250 * m),
-      diyNote: '연못 대신 "현무암 자갈 빗물정원" 셀프 시공 시 약 570만 대폭 절감!',
-      enabled: b.waterBasin,
+      diyNote: '연못 대신 "현무암 자갈 빗물정원" 셀프 시공 시 약 570만 절감',
+      enabled: hasWaterBasin,
       optional: true,
+      linkedTo: 'waterBasin',
     },
 
     // === 4. 현장 토목 · 외부 공종 (입주 후 직영/셀프 절감 최상!) ===

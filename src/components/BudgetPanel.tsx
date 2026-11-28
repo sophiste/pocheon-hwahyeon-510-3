@@ -60,7 +60,9 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     budgetState,
     config.archStyle,
     config.ecoHeating,
-    config.hasOutdoorKitchen
+    config.hasOutdoorKitchen,
+    config.hasWaterBasin,
+    config.windowStyle
   );
 
   const handleToggleItem = (itemId: string) => {
@@ -70,6 +72,10 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     }
     if (itemId === 'outdoor-kitchen') {
       onUpdateConfig({ hasOutdoorKitchen: !config.hasOutdoorKitchen });
+      return;
+    }
+    if (itemId === 'water-basin') {
+      onUpdateConfig({ hasWaterBasin: !config.hasWaterBasin });
       return;
     }
     const key = ITEM_TOGGLE_KEY[itemId];

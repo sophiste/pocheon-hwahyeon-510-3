@@ -156,6 +156,22 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
         <div className="toggle-grid">
           <button
+            className={config.windowStyle === 'framed' ? 'toggle-btn active' : 'toggle-btn'}
+            onClick={() =>
+              onUpdateConfig({ windowStyle: config.windowStyle === 'framed' ? 'full' : 'framed' })
+            }
+          >
+            <Eye size={13} />
+            <span>{config.windowStyle === 'framed' ? '절제형 액자창' : '대형 통창'}</span>
+          </button>
+          <button
+            className={config.hasWaterBasin ? 'toggle-btn active' : 'toggle-btn'}
+            onClick={() => onUpdateConfig({ hasWaterBasin: !config.hasWaterBasin })}
+          >
+            <Layers size={13} />
+            <span>{config.hasWaterBasin ? '수공간(연못) ON' : '현무암 정원(물X)'}</span>
+          </button>
+          <button
             className={config.hasAttic ? 'toggle-btn active' : 'toggle-btn'}
             onClick={() => onUpdateConfig({ hasAttic: !config.hasAttic })}
           >

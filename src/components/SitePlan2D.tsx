@@ -299,11 +299,25 @@ export const SitePlan2D: React.FC<SitePlan2DProps> = ({
         {/* ROTATED HOUSE GROUP (-19.5° parallel to straight back boundary!) */}
         <g transform={`translate(${HOUSE_CENTER.x}, ${HOUSE_CENTER.z}) rotate(${HOUSE_ROTATION_DEG})`}>
           {/* Local coords: x in [-hw/2, +hw/2], y in [-hd/2, +hd/2] */}
-          {/* Shallow Water Basin directly in front of Living Room */}
-          <rect x={-hw / 2 + 5.6} y={hd / 2 + 1.3} width={6.2} height={2.6} fill="url(#waterRipples)" stroke="#4d7e91" strokeWidth="0.2" />
-          <text x={-hw / 2 + 8.7} y={hd / 2 + 2.9} fontSize="0.9" fontWeight="600" fill="#1e4e61" textAnchor="middle">
-            수공간 (Water Basin)
-          </text>
+          {/* Shallow Water Basin OR Zero-Maintenance Basalt Stone Garden in front of Living Room */}
+          {config.hasWaterBasin ? (
+            <>
+              <rect x={-hw / 2 + 5.6} y={hd / 2 + 1.3} width={6.2} height={2.6} fill="url(#waterRipples)" stroke="#4d7e91" strokeWidth="0.2" />
+              <text x={-hw / 2 + 8.7} y={hd / 2 + 2.9} fontSize="0.9" fontWeight="600" fill="#1e4e61" textAnchor="middle">
+                수공간 (Water Basin)
+              </text>
+            </>
+          ) : (
+            <>
+              <rect x={-hw / 2 + 5.6} y={hd / 2 + 1.3} width={6.2} height={2.6} fill="#e2e0da" stroke="#78716c" strokeWidth="0.16" strokeDasharray="0.4 0.25" />
+              <rect x={-hw / 2 + 6.4} y={hd / 2 + 2.2} width={1.2} height={0.7} fill="#94a3b8" rx="0.1" />
+              <rect x={-hw / 2 + 8.1} y={hd / 2 + 2.2} width={1.2} height={0.7} fill="#94a3b8" rx="0.1" />
+              <rect x={-hw / 2 + 9.8} y={hd / 2 + 2.2} width={1.2} height={0.7} fill="#94a3b8" rx="0.1" />
+              <text x={-hw / 2 + 8.7} y={hd / 2 + 2.0} fontSize="0.78" fontWeight="600" fill="#44403c" textAnchor="middle">
+                현무암 디딤석 · 자갈 정원 (물 없음)
+              </text>
+            </>
+          )}
 
           {/* Zero-step Terrace & East Ramp */}
           <rect x={-hw / 2} y={hd / 2} width={hw} height={1.3} fill="#d9d4cb" stroke="#8a847a" strokeWidth="0.14" />
