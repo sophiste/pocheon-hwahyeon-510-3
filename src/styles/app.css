@@ -914,19 +914,61 @@ input[type='range'] {
 }
 
 @media print {
-  .top-bar,
-  .sidebar,
-  .print-btn {
-    display: none !important;
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
   }
+  html,
+  body,
+  #root,
+  .app-shell,
   .workspace,
   .viewport-area,
   .pane,
+  .pane-full,
   .budget-wrap {
-    overflow: visible !important;
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
     padding: 0 !important;
+    margin: 0 !important;
     border: none !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .top-bar,
+  .sidebar,
+  .print-btn,
+  .diy-preset-btn {
+    display: none !important;
+  }
+  .budget-wrap > * {
+    margin-bottom: 12px !important;
+  }
+  .budget-groups {
+    display: block !important;
+  }
+  .budget-group-card {
+    overflow: visible !important;
+    margin-bottom: 12px !important;
+    break-inside: auto !important;
+  }
+  .budget-group-header {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  .budget-row,
+  .budget-summary-card,
+  .budget-alt-banner,
+  .budget-chart-card,
+  .budget-hero {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }
 
