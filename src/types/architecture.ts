@@ -43,6 +43,8 @@ export interface ViewerConfig {
   nightMode: boolean;
   /** Optional 5.5평 starry-sky attic (별자리 다락방) */
   hasAttic: boolean;
+  /** Optional Outdoor Kitchen & BBQ Pergola between house and 10-pyeong nongmak */
+  hasOutdoorKitchen: boolean;
   /** Visibility & inspection toggles */
   showRoof: boolean;
   showSightlines: boolean;

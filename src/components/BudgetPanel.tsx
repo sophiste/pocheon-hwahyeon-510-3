@@ -48,12 +48,17 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     config.hasAttic,
     budgetState,
     config.archStyle,
-    config.ecoHeating
+    config.ecoHeating,
+    config.hasOutdoorKitchen
   );
 
   const handleToggleItem = (itemId: string) => {
     if (itemId === 'attic-stargazing') {
       onUpdateConfig({ hasAttic: !config.hasAttic });
+      return;
+    }
+    if (itemId === 'outdoor-kitchen') {
+      onUpdateConfig({ hasOutdoorKitchen: !config.hasOutdoorKitchen });
       return;
     }
     const key = ITEM_TOGGLE_KEY[itemId];
@@ -263,7 +268,7 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
                       <div className="budget-row-info">
                         <div className="budget-row-title">
                           <strong>{item.name}</strong>
-                          {item.linkedTo === 'attic' && (
+                          {(item.linkedTo === 'attic' || item.linkedTo === 'outdoorKitchen') && (
                             <span className="sync-badge">
                               <Sparkles size={11} /> 3D 뷰어 연동
                             </span>

@@ -82,6 +82,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     houseDynamicGroup: THREE.Group;
     splitLineMesh: THREE.Mesh;
     nongmakGroup: THREE.Group;
+    outdoorKitchenGroup: THREE.Group;
     waterMesh: THREE.Mesh;
     sightlineGroup: THREE.Group;
     barrierFreeGroup: THREE.Group;
@@ -545,6 +546,54 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     nongmakGroup.rotation.y = -1.184;
     scene.add(nongmakGroup);
 
+    // Optional Outdoor Kitchen + BBQ Pergola Pavilion (placed right beside 10-pyeong Nongmak & courtyard!)
+    const outdoorKitchenGroup = new THREE.Group();
+    const okDeck = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.14, 2.9),
+      materials.oakInterior
+    );
+    okDeck.position.y = 0.07;
+    okDeck.receiveShadow = true;
+    outdoorKitchenGroup.add(okDeck);
+
+    // Stainless steel outdoor sink & BBQ prep counter (3.0m x 0.7m)
+    const steelMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.3, metalness: 0.7 });
+    const okCounter = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.85, 0.7), steelMat);
+    okCounter.position.set(0, 0.56, -0.95);
+    okCounter.castShadow = true;
+    outdoorKitchenGroup.add(okCounter);
+
+    // BBQ grill unit on right end of counter
+    const grill = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.25, 0.55), materials.darkFrame);
+    grill.position.set(0.95, 1.08, -0.95);
+    outdoorKitchenGroup.add(grill);
+
+    // Outdoor dining table & benches under pergola
+    const okTable = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.72, 0.9), materials.timberExterior);
+    okTable.position.set(0, 0.5, 0.45);
+    okTable.castShadow = true;
+    outdoorKitchenGroup.add(okTable);
+
+    // Dark-steel pergola posts & slatted wooden sun/rain canopy
+    [
+      [-1.75, -1.3],
+      [1.75, -1.3],
+      [-1.75, 1.3],
+      [1.75, 1.3],
+    ].forEach(([px, pz]) => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.45, 0.11), materials.darkFrame);
+      p.position.set(px, 1.36, pz);
+      p.castShadow = true;
+      outdoorKitchenGroup.add(p);
+    });
+    const okRoof = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.1, 3.1), materials.darkFrame);
+    okRoof.position.set(0, 2.58, 0);
+    okRoof.castShadow = true;
+    outdoorKitchenGroup.add(okRoof);
+
+    outdoorKitchenGroup.rotation.y = 0.38;
+    scene.add(outdoorKitchenGroup);
+
     // Adjacent 4-Story Building (NW) + NE Warehouse
     const villaBody = new THREE.Mesh(
       new THREE.BoxGeometry(11.5, 12.4, 13.5),
@@ -741,6 +790,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       houseDynamicGroup,
       splitLineMesh,
       nongmakGroup,
+      outdoorKitchenGroup,
       waterMesh,
       sightlineGroup,
       barrierFreeGroup,
@@ -1078,6 +1128,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       atticGroup,
       splitLineMesh,
       nongmakGroup,
+      outdoorKitchenGroup,
       sightlineGroup,
       barrierFreeGroup,
     } = objs;
@@ -1093,6 +1144,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     splitLineMesh.scale.x = (maxX - minX) / 20.0;
 
     nongmakGroup.position.set(config.nongmakPos.x, 0, config.nongmakPos.z);
+    outdoorKitchenGroup.position.set(config.nongmakPos.x + 4.3, 0, config.nongmakPos.z - 2.2);
+    outdoorKitchenGroup.visible = config.hasOutdoorKitchen;
 
     if (config.nightMode) {
       const nightColor = new THREE.Color('#0b132b');
@@ -1135,6 +1188,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   }, [
     config.showRoof,
     config.hasAttic,
+    config.hasOutdoorKitchen,
     config.nightMode,
     config.showSightlines,
     config.showBarrierFree,

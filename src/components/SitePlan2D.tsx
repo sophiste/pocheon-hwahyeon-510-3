@@ -273,6 +273,20 @@ export const SitePlan2D: React.FC<SitePlan2DProps> = ({
           </text>
         </g>
 
+        {/* Optional Outdoor Kitchen & BBQ Pergola right beside 10-pyeong Nongmak & courtyard */}
+        {config.hasOutdoorKitchen && (
+          <g transform={`translate(${config.nongmakPos.x + 4.3}, ${config.nongmakPos.z - 2.2}) rotate(-22.2)`}>
+            <rect x={-1.8} y={-1.35} width={3.6} height={2.7} fill="#fef3c7" fillOpacity="0.85" stroke="#b45309" strokeWidth="0.18" strokeDasharray="0.35 0.2" rx="0.15" />
+            <rect x={-1.55} y={-1.1} width={3.1} height={0.65} fill="#cbd5e1" stroke="#475569" strokeWidth="0.08" />
+            <text x={0} y={0.45} fontSize="0.76" fontWeight="700" fill="#92400e" textAnchor="middle">
+              외부 주방·파고라
+            </text>
+            <text x={0} y={1.15} fontSize="0.62" fill="#b45309" textAnchor="middle">
+              싱크·바비큐·김장
+            </text>
+          </g>
+        )}
+
         {/* Conversion Split Line (가분할선) */}
         <g>
           <line x1={splitMinX - 0.8} y1={splitZ} x2={splitMaxX + 0.8} y2={splitZ} stroke="#c2410c" strokeWidth="0.28" strokeDasharray="0.85 0.45" />

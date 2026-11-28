@@ -20,7 +20,7 @@ export interface BudgetItem {
   amountMan: number;
   enabled: boolean;
   optional: boolean;
-  linkedTo?: 'attic';
+  linkedTo?: 'attic' | 'outdoorKitchen';
   tip?: string;
 }
 
@@ -62,7 +62,8 @@ export function calculateBudget(
   hasAttic: boolean,
   b: BudgetToggleState,
   archStyle: ArchitectureStyle = 'ando',
-  ecoHeating: EcoHeatingOption = 'solarHybrid'
+  ecoHeating: EcoHeatingOption = 'solarHybrid',
+  hasOutdoorKitchen = true
 ): {
   items: BudgetItem[];
   totalMan: number;
@@ -186,6 +187,17 @@ export function calculateBudget(
       enabled: b.carport2Car,
       optional: true,
       tip: '포천 겨울 폭설·서리 대응 및 현관 램프 최단 동선',
+    },
+    {
+      id: 'outdoor-kitchen',
+      category: 'civil',
+      name: '외부 주방 (스테인리스 싱크·동파방지 부동전) + 바비큐 파고라',
+      unitNote: '본채-10평 농막 사이 중정 배치 (김장·텃밭 세척·가족 바비큐 겸용)',
+      amountMan: Math.round(450 * m),
+      enabled: hasOutdoorKitchen,
+      optional: true,
+      linkedTo: 'outdoorKitchen',
+      tip: '포천 영하 15℃ 대비 지하 퇴수 밸브(부동전) 시공 필수',
     },
     {
       id: 'landscape-fence',

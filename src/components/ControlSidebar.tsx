@@ -154,6 +154,13 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             <span>별자리 다락 (+5.5평)</span>
           </button>
           <button
+            className={config.hasOutdoorKitchen ? 'toggle-btn active' : 'toggle-btn'}
+            onClick={() => onUpdateConfig({ hasOutdoorKitchen: !config.hasOutdoorKitchen })}
+          >
+            <Home size={13} />
+            <span>외부 주방·파고라</span>
+          </button>
+          <button
             className={config.nightMode ? 'toggle-btn active' : 'toggle-btn'}
             onClick={() => onUpdateConfig({ nightMode: !config.nightMode })}
           >
