@@ -91,9 +91,11 @@ export function calculateBudget(
   totalDiySavedMan: number;
   option1TotalMan: number;
   option2TotalMan: number;
+  option3TotalMan: number;
 } {
   const m = GRADE_MULT[b.grade];
   const isRC = structure === 'option2';
+  const isPanel = structure === 'option3';
 
   // Style adjustment applied across roof & exterior finish trades
   const styleDelta = ARCH_STYLE_SPECS[archStyle].costDeltaMan;
@@ -111,7 +113,9 @@ export function calculateBudget(
       : 1750;
 
   const exteriorBase =
-    archStyle === 'geniusPavilion'
+    isPanel
+      ? 1450
+      : archStyle === 'geniusPavilion'
       ? 1850
       : archStyle === 'yooCourtyard'
       ? 2900
@@ -121,8 +125,8 @@ export function calculateBudget(
       ? 3400
       : 2650;
 
-  // Compact factor for geniusPavilion (23평 vs 29.2평)
-  const areaScale = archStyle === 'geniusPavilion' ? 0.8 : 1.0;
+  // Compact factor for geniusPavilion (23평), max 29.8평 for option3 (건축신고 최대치 98.5㎡)
+  const areaScale = isPanel ? 1.02 : archStyle === 'geniusPavilion' ? 0.8 : 1.0;
 
   const conversionSqm = conversionPyeong * PYEONG_TO_SQM;
   const fullSqm = SITE_TOTAL_PYEONG * PYEONG_TO_SQM;
@@ -130,7 +134,7 @@ export function calculateBudget(
   const farmlandFeeMan = Math.round(conversionSqm * feePerSqmMan);
   const farmlandTaxSavedMan = Math.round((fullSqm - conversionSqm) * feePerSqmMan);
 
-  const atticCostMan = Math.round((isRC ? 3900 : 2600) * m);
+  const atticCostMan = Math.round((isRC ? 3900 : isPanel ? 1950 : 2600) * m);
   const ecoSpec = ECO_HEATING_SPECS[ecoHeating];
 
   const rawItems: BudgetItem[] = [
@@ -140,7 +144,7 @@ export function calculateBudget(
       category: 'structure',
       name: '① 기초 콘크리트 공사 (GL+45cm 매트기초 · 방수 · 버림)',
       unitNote: '터파기, 잡석다짐, 철근 배근, 레미콘 타설, 기초 외단열',
-      amountMan: Math.round(2500 * areaScale * m),
+      amountMan: Math.round((isPanel ? 2050 : 2500) * areaScale * m),
       enabled: true,
       optional: false,
       tip: '폭우 침수 방지(GL+45cm) 및 동결심도(포천 1.2m) 확보 — 전문 시공 필수',
@@ -150,30 +154,42 @@ export function calculateBudget(
       category: 'structure',
       name: isRC
         ? '② 골조 공사 (2안: 철근콘크리트 RC 제치장 거푸집 · 타설)'
+        : isPanel
+        ? '② 골조·패널 공사 (3안: 아연도금 경량철골 + 150~200T 준불연 패널 · 29.8평 최대치)'
         : '② 골조 공사 (1안: 2×6 경량목구조 · 구조용 합판 · 철물)',
       unitNote: isRC
         ? '노출 콘크리트 폼타이 거푸집 + 고강도 레미콘 + 열교차단재'
+        : isPanel
+        ? '건축신고 최대 면적 98.5㎡(29.8평) · 아연도금 각관 + 고단열 우레탄/그라스울 패널'
         : '북미산 구조목(SPF) + 내진 철물 + 투습방수지 (타이벡)',
-      amountMan: Math.round((isRC ? 9600 : 5100) * areaScale * m),
+      amountMan: Math.round((isRC ? 9600 : isPanel ? 3550 : 5100) * areaScale * m),
       enabled: true,
       optional: false,
-      tip: '구조 안전과 직결되므로 반드시 숙련 전문 팀 시공',
+      tip: isPanel
+        ? '저가 창고용 EPS 패널 금지! 반드시 150~200T 준불연 고단열 패널 + 아연도금 강재 사용'
+        : '구조 안전과 직결되므로 반드시 숙련 전문 팀 시공',
     },
     {
       id: 'trade-roof',
       category: 'structure',
       name: `③ 지붕 · 방수 · 처마 공사 (${ARCH_STYLE_SPECS[archStyle].shortLabel})`,
-      unitNote: ARCH_STYLE_SPECS[archStyle].rainSnowRating,
-      amountMan: Math.round(roofBase * areaScale * m),
+      unitNote: isPanel
+        ? '200T 지붕 패널 + 단순 외쪽지붕(12°) + 1.3m 스틸 처마 (빗소리·누수 차단)'
+        : ARCH_STYLE_SPECS[archStyle].rainSnowRating,
+      amountMan: Math.round((isPanel ? 1250 : roofBase) * areaScale * m),
       enabled: true,
       optional: false,
     },
     {
       id: 'trade-insulation',
       category: 'structure',
-      name: '④ 고단열 · 기밀 공사 (포천 영하 15℃ 중부1지역 기준)',
-      unitNote: '외단열 비드법/미네랄울 + 천장 수성연질폼 + 기밀테이프',
-      amountMan: Math.round(1850 * areaScale * m),
+      name: isPanel
+        ? '④ 기밀 · 차음 보강 공사 (석고보드 2겹 + 기밀테이프 · 빗소리 차단)'
+        : '④ 고단열 · 기밀 공사 (포천 영하 15℃ 중부1지역 기준)',
+      unitNote: isPanel
+        ? '패널 이음부 우레탄폼 기밀 + 천장·벽 석고보드 2P 시공으로 빗소리·결로 완벽 차단'
+        : '외단열 비드법/미네랄울 + 천장 수성연질폼 + 기밀테이프',
+      amountMan: Math.round((isPanel ? 950 : 1850) * areaScale * m),
       enabled: true,
       optional: false,
       tip: '겨울 난방비를 좌우하는 핵심 공정 — 아끼지 말고 전문 시공 권장',
@@ -235,9 +251,9 @@ export function calculateBudget(
       category: 'interior',
       name: '⑨ 실내 목공 · 석고보드 · 도배/페인트 · 오크마루 · 욕실 타일',
       unitNote: '내부 가벽, 방문 6개소, 천연 오크마루, 욕실 논슬립 포세린 타일',
-      amountMan: Math.round(3550 * areaScale * m),
-      diyAmountMan: Math.round(2900 * areaScale * m),
-      diyNote: '도배·친환경 페인트·실리콘·일부 타일 직영/셀프 시 약 650만 절감',
+      amountMan: Math.round((isPanel ? 2450 : 3550) * areaScale * m),
+      diyAmountMan: Math.round((isPanel ? 1980 : 2900) * areaScale * m),
+      diyNote: '도배·친환경 페인트·실리콘·일부 타일 직영/셀프 시 약 470~650만 절감',
       enabled: true,
       optional: false,
     },
@@ -462,17 +478,16 @@ export function calculateBudget(
 
   const totalMan = activeConstruction + activePermit + acquisitionTaxMan + contingencyMan;
 
-  // Comparison total for the other structural option (1안 vs 2안)
-  const framingDiff = Math.round((9600 - 5100) * areaScale * m);
-  const extDiff =
-    archStyle === 'ando' || archStyle === 'hanokModern' || archStyle === 'passiveShed'
-      ? Math.round((3400 - 2650) * areaScale * m)
-      : 0;
-  const atticDiff = hasAttic ? Math.round(1300 * m) : 0;
-  const sign = isRC ? -1 : 1;
-  const otherTotal = Math.round(
-    totalMan + sign * (framingDiff + extDiff + atticDiff) * (1 + 0.0316 + b.contingencyPct / 100)
-  );
+  // Comparison totals for 1안 (목구조) / 2안 (RC) / 3안 (29.8평 주거용 조립식)
+  const multTax = 1 + 0.0316 + b.contingencyPct / 100;
+  const opt1Base = Math.round((5100 + 2500 + roofBase + 1850 + 2650 + 3550) * m);
+  const opt2Base = Math.round((9600 + 2500 + roofBase + 1850 + 3400 + 3550) * m);
+  const opt3Base = Math.round((3550 + 2050 + 1250 + 950 + 1450 + 2450) * 1.02 * m);
+  const curBase = isRC ? opt2Base : isPanel ? opt3Base : opt1Base;
+
+  const option1TotalMan = structure === 'option1' ? totalMan : Math.round(totalMan + (opt1Base - curBase) * multTax);
+  const option2TotalMan = structure === 'option2' ? totalMan : Math.round(totalMan + (opt2Base - curBase) * multTax);
+  const option3TotalMan = structure === 'option3' ? totalMan : Math.round(totalMan + (opt3Base - curBase) * multTax);
 
   void styleDelta;
 
@@ -484,8 +499,9 @@ export function calculateBudget(
     contingencyMan,
     farmlandTaxSavedMan,
     totalDiySavedMan,
-    option1TotalMan: isRC ? otherTotal : totalMan,
-    option2TotalMan: isRC ? totalMan : otherTotal,
+    option1TotalMan,
+    option2TotalMan,
+    option3TotalMan,
   };
 }
 

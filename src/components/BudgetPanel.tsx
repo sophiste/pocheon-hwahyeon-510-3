@@ -165,31 +165,38 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
         {/* Grade & Contingency Quick Bar + 1안 vs 2안 Comparison */}
         <div className="budget-summary-grid">
           <div className="budget-kpi-card">
-            <span className="kpi-label">1안 (경량목구조 골조)</span>
-            <strong className={config.structure === 'option1' ? 'kpi-val active' : 'kpi-val'}>
-              {formatKrwMan(result.option1TotalMan)}
+            <span className="kpi-label">3안 (주거용 조립식 · 29.8평 최대)</span>
+            <strong className={config.structure === 'option3' ? 'kpi-val active' : 'kpi-val'}>
+              {formatKrwMan(result.option3TotalMan)}
             </strong>
             <button
-              className={config.structure === 'option1' ? 'kpi-btn active' : 'kpi-btn'}
-              onClick={() => onUpdateConfig({ structure: 'option1' })}
+              className={config.structure === 'option3' ? 'kpi-btn active' : 'kpi-btn'}
+              onClick={() => onUpdateConfig({ structure: 'option3' })}
             >
-              {config.structure === 'option1' ? '현재 선택 중' : '1안으로 전환'}
+              {config.structure === 'option3' ? '현재 선택 중' : '3안(최대·최저가) 전환'}
             </button>
           </div>
 
           <div className="budget-kpi-card">
-            <span className="kpi-label">2안 (RC 노출 콘크리트 골조)</span>
-            <strong className={config.structure === 'option2' ? 'kpi-val active' : 'kpi-val'}>
-              {formatKrwMan(result.option2TotalMan)}
+            <span className="kpi-label">1안 (경량목구조) / 2안 (RC)</span>
+            <strong className="kpi-val" style={{ fontSize: 13.5 }}>
+              1안 {formatKrwMan(result.option1TotalMan)}
             </strong>
-            <button
-              className={config.structure === 'option2' ? 'kpi-btn active' : 'kpi-btn'}
-              onClick={() => onUpdateConfig({ structure: 'option2' })}
-            >
-              {config.structure === 'option2'
-                ? '현재 선택 중'
-                : `2안으로 전환 (+${formatKrwMan(diffOpt)})`}
-            </button>
+            <span className="kpi-sub">2안 {formatKrwMan(result.option2TotalMan)}</span>
+            <div className="segmented-control" style={{ marginTop: 4 }}>
+              <button
+                className={config.structure === 'option1' ? 'active' : ''}
+                onClick={() => onUpdateConfig({ structure: 'option1' })}
+              >
+                1안
+              </button>
+              <button
+                className={config.structure === 'option2' ? 'active' : ''}
+                onClick={() => onUpdateConfig({ structure: 'option2' })}
+              >
+                2안
+              </button>
+            </div>
           </div>
 
           <div className="budget-kpi-card">

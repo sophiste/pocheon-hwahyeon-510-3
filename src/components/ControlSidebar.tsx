@@ -113,18 +113,24 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           </div>
         </div>
 
-        <div className="segmented-control">
+        <div className="segmented-control three">
           <button
             className={config.structure === 'option1' ? 'active' : ''}
             onClick={() => onUpdateConfig({ structure: 'option1' })}
           >
-            1안: 목구조+콘크리트
+            1안: 목구조
           </button>
           <button
             className={config.structure === 'option2' ? 'active' : ''}
             onClick={() => onUpdateConfig({ structure: 'option2' })}
           >
-            2안: RC 노출콘크리트
+            2안: RC노출
+          </button>
+          <button
+            className={config.structure === 'option3' ? 'active' : ''}
+            onClick={() => onUpdateConfig({ structure: 'option3' })}
+          >
+            3안: 조립식(29.8평)
           </button>
         </div>
 

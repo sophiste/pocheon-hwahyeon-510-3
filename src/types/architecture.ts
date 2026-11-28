@@ -1,4 +1,4 @@
-export type StructuralOption = 'option1' | 'option2';
+export type StructuralOption = 'option1' | 'option2' | 'option3';
 
 export type ArchitectureStyle =
   | 'ando'

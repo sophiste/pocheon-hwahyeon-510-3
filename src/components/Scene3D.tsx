@@ -884,11 +884,12 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     const oz = -hd / 2;
     const H = HOUSE_SIZE.wallHeight;
     const isOpt2 = config.structure === 'option2';
+    const isPanel = config.structure === 'option3';
 
-    // Select exterior wall material by architectural competition style!
+    // Select exterior wall material by architectural competition style (or zinc for Option 3 residential panel!)
     const style = config.archStyle;
     const mainExteriorMat =
-      style === 'geniusPavilion'
+      style === 'geniusPavilion' || isPanel
         ? materials.zincSiding
         : style === 'yooCourtyard'
         ? materials.warmBrick
@@ -899,7 +900,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
         : materials.timberExterior;
 
     const accentConcreteMat =
-      style === 'geniusPavilion'
+      style === 'geniusPavilion' || isPanel
         ? materials.zincSiding
         : style === 'yooCourtyard'
         ? materials.warmBrick
