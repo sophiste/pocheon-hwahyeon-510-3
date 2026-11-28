@@ -59,6 +59,7 @@ export interface ViewerConfig {
   showRoof: boolean;
   showSightlines: boolean;
   showBarrierFree: boolean;
+  showElectrical: boolean;
   showDimensions: boolean;
   showSunRay: boolean;
   selectedRoomId: string | null;

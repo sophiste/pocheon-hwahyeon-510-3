@@ -31,6 +31,7 @@ const INITIAL_CONFIG: ViewerConfig = {
   showRoof: true,
   showSightlines: true,
   showBarrierFree: true,
+  showElectrical: true,
   showDimensions: true,
   showSunRay: true,
   selectedRoomId: 'living-kitchen',

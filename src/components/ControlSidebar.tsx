@@ -423,6 +423,13 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             <span>무장애 0mm 동선</span>
           </button>
           <button
+            className={config.showElectrical ? 'toggle-btn active' : 'toggle-btn'}
+            onClick={() => onUpdateConfig({ showElectrical: !config.showElectrical })}
+          >
+            <Sun size={13} />
+            <span>콘센트·조명 도면</span>
+          </button>
+          <button
             className={config.showDimensions ? 'toggle-btn active' : 'toggle-btn'}
             onClick={() => onUpdateConfig({ showDimensions: !config.showDimensions })}
           >

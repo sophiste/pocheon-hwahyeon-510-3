@@ -304,6 +304,94 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           <line x1={0.85} y1={2.02} x2={1.7} y2={2.02} stroke="#78350f" strokeWidth="0.08" />
         </g>
 
+        {/* Detailed Electrical Outlets, Switches, Lighting & Foot-Lights CAD Layer (콘센트 · 스위치 · 조명 도면) */}
+        {config.showElectrical && (
+          <g pointerEvents="none">
+            {/* Outlets (콘센트: red/blue circles with 'C' or '20A' for high-power appliances) */}
+            {[
+              // Master Bedroom: both sides of bed (H=55cm) + TV/dresser wall + aircon
+              { x: 0.42, y: 3.15, tag: '2구' },
+              { x: 2.38, y: 3.15, tag: '2구·3로' },
+              { x: 2.95, y: 5.5, tag: '4구·TV' },
+              { x: 0.42, y: 6.2, tag: 'AC' },
+              // Dress & En-suite Bath: waterproof outlet near sink + bidet
+              { x: 2.85, y: 1.55, tag: '방우' },
+              { x: 0.45, y: 1.45, tag: '스타일러' },
+              // Utility / Boiler: dedicated 20A lines for Kimchi fridge, Freezer, Washer/Dryer, Boiler
+              { x: 3.75, y: 0.45, tag: '20A김치' },
+              { x: 4.55, y: 0.45, tag: '20A냉동' },
+              { x: 5.4, y: 0.45, tag: '20A세탁' },
+              { x: 6.1, y: 0.75, tag: '보일러' },
+              // Guest Room / Study: desk LAN+4-port, daybed charger
+              { x: 3.45, y: 3.75, tag: '4구·LAN' },
+              { x: 5.95, y: 5.4, tag: '2구' },
+              // Kitchen: Induction 30A, Fridge, Countertop appliances, Dining table floor outlet
+              { x: 7.1, y: 0.5, tag: '냉장고' },
+              { x: 9.0, y: 0.5, tag: '30A인덕' },
+              { x: 10.9, y: 0.5, tag: '밥솥·전자' },
+              { x: 8.75, y: 3.0, tag: '바닥2구' },
+              // Living Room: TV/LAN 4-port, Sofa USB, Aircon, Exterior waterproof outlet on terrace
+              { x: 6.62, y: 5.1, tag: '4구·LAN' },
+              { x: 11.75, y: 4.9, tag: 'AC' },
+              { x: 9.0, y: 6.95, tag: '외부방우' },
+              // Public Bath: Bidet waterproof
+              { x: 13.75, y: 1.25, tag: '방우' },
+              // Entry Sunroom: Master all-off switch + robot vacuum/charger
+              { x: 12.45, y: 4.65, tag: '일괄소등' },
+              { x: 13.85, y: 3.2, tag: '외부2구' },
+            ].map((pt, idx) => (
+              <g key={`el-${idx}`}>
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={0.14}
+                  fill={pt.tag.includes('20A') || pt.tag.includes('30A') ? '#dc2626' : pt.tag.includes('일괄') ? '#7c3aed' : '#2563eb'}
+                  stroke="#ffffff"
+                  strokeWidth="0.03"
+                />
+                <text
+                  x={pt.x}
+                  y={pt.y - 0.2}
+                  fontSize="0.17"
+                  fontWeight="700"
+                  fill={pt.tag.includes('20A') || pt.tag.includes('30A') ? '#b91c1c' : '#1e3a8a'}
+                  textAnchor="middle"
+                >
+                  {pt.tag}
+                </text>
+              </g>
+            ))}
+
+            {/* Ceiling Recessed LED Lights & Night Foot-Lights (야간 풋등) */}
+            {[
+              { x: 1.6, y: 4.5 },
+              { x: 4.8, y: 4.9 },
+              { x: 8.8, y: 1.6 },
+              { x: 8.8, y: 3.0 },
+              { x: 8.8, y: 5.2 },
+              { x: 4.8, y: 2.6 },
+              { x: 13.2, y: 4.8 },
+            ].map((lt, i) => (
+              <g key={`lt-${i}`} opacity="0.75">
+                <circle cx={lt.x} cy={lt.y} r={0.13} fill="#fef08a" stroke="#ca8a04" strokeWidth="0.04" />
+                <line x1={lt.x - 0.08} y1={lt.y - 0.08} x2={lt.x + 0.08} y2={lt.y + 0.08} stroke="#ca8a04" strokeWidth="0.03" />
+                <line x1={lt.x + 0.08} y1={lt.y - 0.08} x2={lt.x - 0.08} y2={lt.y + 0.08} stroke="#ca8a04" strokeWidth="0.03" />
+              </g>
+            ))}
+
+            {/* Legend Box (Bottom-Left) */}
+            <g transform="translate(-2.2, 7.6)">
+              <rect x={0} y={0} width={5.8} height={1.45} rx={0.14} fill="#ffffff" fillOpacity="0.92" stroke="#cbd5e1" strokeWidth="0.04" />
+              <circle cx={0.35} cy={0.42} r={0.11} fill="#2563eb" />
+              <text x={0.6} y={0.48} fontSize="0.2" fill="#1e293b">일반 콘센트 (높이 45cm·어르신 맞춤)</text>
+              <circle cx={0.35} cy={0.82} r={0.11} fill="#dc2626" />
+              <text x={0.6} y={0.88} fontSize="0.2" fill="#991b1b">전용회로 (20A/30A 가전 단독배선)</text>
+              <circle cx={0.35} cy={1.2} r={0.11} fill="#fef08a" stroke="#ca8a04" strokeWidth="0.03" />
+              <text x={0.6} y={1.26} fontSize="0.2" fill="#854d0e">천장 매립 LED · 복도 야간 풋등</text>
+            </g>
+          </g>
+        )}
+
         {/* North Skylight Projection Strip */}
         <rect
           x={3.2}
