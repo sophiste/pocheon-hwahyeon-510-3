@@ -258,6 +258,49 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           <line x1={W} y1={2.6} x2={W} y2={D} stroke="#0ea5e9" strokeWidth="0.18" />
         </g>
 
+        {/* Architectural Interior & Exterior Doors (방문 · 무장애 슬라이딩 도어 · 중문 · 보조출입문) */}
+        <g pointerEvents="none">
+          {/* Helper visual: white opening break + warm wood door leaf + architectural swing/slide indicator */}
+          {/* 1. 현관 외부 출입문 (East-South Ramp -> Sunroom) */}
+          <line x1={12.75} y1={D} x2={13.75} y2={D} stroke="#faf9f6" strokeWidth="0.24" />
+          <line x1={12.75} y1={D} x2={12.75} y2={D - 0.95} stroke="#78350f" strokeWidth="0.09" />
+          <path d={`M 12.75 ${D - 0.95} A 0.95 0.95 0 0 1 13.70 ${D}`} fill="none" stroke="#92400e" strokeWidth="0.045" strokeDasharray="0.12 0.08" />
+
+          {/* 2. 현관 중문 (Sunroom -> Living, 0mm 슬라이딩 중문) */}
+          <line x1={12.2} y1={3.35} x2={12.2} y2={4.55} stroke="#faf9f6" strokeWidth="0.2" />
+          <line x1={12.14} y1={3.35} x2={12.14} y2={4.15} stroke="#78350f" strokeWidth="0.09" />
+          <line x1={12.26} y1={3.85} x2={12.26} y2={4.55} stroke="#78350f" strokeWidth="0.09" />
+
+          {/* 3. 공용 화장실 문 (Living -> Public Bath) */}
+          <line x1={12.2} y1={1.55} x2={12.2} y2={2.35} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={12.2} y1={1.55} x2={12.95} y2={1.55} stroke="#78350f" strokeWidth="0.08" />
+          <path d="M 12.95 1.55 A 0.78 0.78 0 0 1 12.2 2.33" fill="none" stroke="#92400e" strokeWidth="0.045" strokeDasharray="0.12 0.08" />
+
+          {/* 4. 다용도실 문 (Kitchen -> Utility) */}
+          <line x1={6.4} y1={1.15} x2={6.4} y2={2.05} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={6.4} y1={1.15} x2={5.55} y2={1.15} stroke="#78350f" strokeWidth="0.08" />
+          <path d="M 5.55 1.15 A 0.85 0.85 0 0 0 6.4 2.0" fill="none" stroke="#92400e" strokeWidth="0.045" strokeDasharray="0.12 0.08" />
+
+          {/* 5. 다용도실 북측 외부 보조 출입문 (Utility -> North Garden) */}
+          <line x1={4.2} y1={0.16} x2={5.1} y2={0.16} stroke="#faf9f6" strokeWidth="0.34" />
+          <line x1={4.2} y1={0.16} x2={4.2} y2={-0.72} stroke="#3f6212" strokeWidth="0.09" />
+          <path d="M 4.2 -0.72 A 0.88 0.88 0 0 1 5.08 0.16" fill="none" stroke="#4d7c0f" strokeWidth="0.045" strokeDasharray="0.12 0.08" />
+
+          {/* 6. 손님방/서재 방문 (Corridor -> Guest Room, 950mm 무장애 슬라이딩 도어) */}
+          <line x1={4.95} y1={3.1} x2={5.9} y2={3.1} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={4.8} y1={3.02} x2={5.75} y2={3.02} stroke="#78350f" strokeWidth="0.09" />
+          <line x1={4.95} y1={3.18} x2={5.9} y2={3.18} stroke="#b45309" strokeWidth="0.04" strokeDasharray="0.14 0.1" />
+
+          {/* 7. 안방 방문 (Corridor -> Master Bedroom, 950mm 무장애 슬라이딩 도어) */}
+          <line x1={3.2} y1={2.75} x2={3.2} y2={3.7} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={3.12} y1={2.7} x2={3.12} y2={3.65} stroke="#78350f" strokeWidth="0.09" />
+          <line x1={3.28} y1={2.75} x2={3.28} y2={3.7} stroke="#b45309" strokeWidth="0.04" strokeDasharray="0.14 0.1" />
+
+          {/* 8. 안방 -> 드레스룸·부부욕실 문 (슬라이딩 도어) */}
+          <line x1={1.0} y1={2.6} x2={1.85} y2={2.6} stroke="#faf9f6" strokeWidth="0.18" />
+          <line x1={0.85} y1={2.52} x2={1.7} y2={2.52} stroke="#78350f" strokeWidth="0.08" />
+        </g>
+
         {/* North Skylight Projection Strip */}
         <rect
           x={3.2}
