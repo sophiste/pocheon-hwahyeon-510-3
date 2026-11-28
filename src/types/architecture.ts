@@ -1,6 +1,8 @@
 export type StructuralOption = 'option1' | 'option2';
 
-export type ViewMode = '3d' | 'site' | 'floor' | 'split';
+export type ViewMode = '3d' | 'site' | 'floor' | 'split' | 'budget';
+
+export type BudgetGrade = 'economy' | 'standard' | 'premium';
 
 export type SeasonPreset = 'summer' | 'equinox' | 'winter';
 

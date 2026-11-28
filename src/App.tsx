@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Map, LayoutGrid, Columns } from 'lucide-react';
+import { Box, Map, LayoutGrid, Columns, Calculator } from 'lucide-react';
 import { Scene3D } from './components/Scene3D';
 import { SitePlan2D } from './components/SitePlan2D';
 import { FloorPlan2D } from './components/FloorPlan2D';
 import { ControlSidebar } from './components/ControlSidebar';
+import { BudgetPanel } from './components/BudgetPanel';
+import {
+  BudgetToggleState,
+  INITIAL_BUDGET_STATE,
+  calculateBudget,
+  formatKrwMan,
+} from './data/budgetSpec';
 import { CameraPreset, ViewMode, ViewerConfig } from './types/architecture';
 
 const INITIAL_CONFIG: ViewerConfig = {
@@ -26,13 +33,25 @@ const INITIAL_CONFIG: ViewerConfig = {
 
 export const App: React.FC = () => {
   const [config, setConfig] = useState<ViewerConfig>(INITIAL_CONFIG);
+  const [budgetState, setBudgetState] = useState<BudgetToggleState>(INITIAL_BUDGET_STATE);
   const [viewMode, setViewMode] = useState<ViewMode>('split');
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('hero');
   const [cameraTrigger, setCameraTrigger] = useState(0);
   const [isPlayingSun, setIsPlayingSun] = useState(false);
 
+  const liveBudget = calculateBudget(
+    config.structure,
+    config.conversionPyeong,
+    config.hasAttic,
+    budgetState
+  );
+
   const updateConfig = (patch: Partial<ViewerConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
+  };
+
+  const updateBudget = (patch: Partial<BudgetToggleState>) => {
+    setBudgetState((prev) => ({ ...prev, ...patch }));
   };
 
   const handleSelectCamera = (preset: CameraPreset) => {
@@ -97,6 +116,13 @@ export const App: React.FC = () => {
             <LayoutGrid size={15} />
             <span>29.2평 평면도</span>
           </button>
+          <button
+            className={viewMode === 'budget' ? 'active' : ''}
+            onClick={() => setViewMode('budget')}
+          >
+            <Calculator size={15} />
+            <span>예산 ({formatKrwMan(liveBudget.totalMan)})</span>
+          </button>
         </nav>
       </header>
 
@@ -127,6 +153,17 @@ export const App: React.FC = () => {
               <FloorPlan2D
                 config={config}
                 onSelectRoom={(roomId) => updateConfig({ selectedRoomId: roomId })}
+              />
+            </div>
+          )}
+
+          {viewMode === 'budget' && (
+            <div className="pane pane-full">
+              <BudgetPanel
+                config={config}
+                budgetState={budgetState}
+                onUpdateConfig={updateConfig}
+                onUpdateBudget={updateBudget}
               />
             </div>
           )}
