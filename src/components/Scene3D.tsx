@@ -180,20 +180,67 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     worldGround.receiveShadow = true;
     scene.add(worldGround);
 
-    // Distant Unaksan Mountain Ridge Silhouette (South-Southeast, directly ahead of rotated house!)
-    [
-      { x: -45, z: 96, r: 36, h: 25, c: '#5b7669' },
-      { x: 18, z: 102, r: 48, h: 36, c: '#486357' },
-      { x: 56, z: 92, r: 40, h: 28, c: '#567264' },
-      { x: 88, z: 78, r: 34, h: 22, c: '#658072' },
-    ].forEach((p) => {
-      const cone = new THREE.Mesh(
-        new THREE.ConeGeometry(p.r, p.h, 7),
-        new THREE.MeshStandardMaterial({ color: p.c, roughness: 0.98, flatShading: true })
+    // Realistic Multi-Layered Procedural Unaksan Mountain Range (운악산 능선 — matching real site photo!)
+    const buildMountainRange = (
+      centerX: number,
+      centerZ: number,
+      width: number,
+      depth: number,
+      maxHeight: number,
+      baseColorHex: string,
+      peakColorHex: string,
+      seedOffset: number
+    ) => {
+      const geom = new THREE.PlaneGeometry(width, depth, 64, 20);
+      geom.rotateX(-Math.PI / 2);
+      const pos = geom.attributes.position;
+      const colors: number[] = [];
+      const baseC = new THREE.Color(baseColorHex);
+      const peakC = new THREE.Color(peakColorHex);
+      const tmpC = new THREE.Color();
+
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vz = pos.getZ(i);
+        // Smooth bell envelope along width & depth so edges blend seamlessly into ground
+        const nx = vx / (width * 0.5);
+        const nz = vz / (depth * 0.5);
+        const envX = Math.max(0, 1 - nx * nx * 0.92);
+        const envZ = Math.max(0, 1 - nz * nz);
+        const env = Math.pow(envX, 0.7) * Math.pow(envZ, 1.15);
+
+        // Multi-octave ridged silhouette (Unaksan twin-peak profile!)
+        const w1 = Math.sin(vx * 0.032 + seedOffset) * 0.5 + 0.5;
+        const w2 = 1.0 - Math.abs(Math.sin(vx * 0.075 + vz * 0.04 + seedOffset * 1.7));
+        const w3 = Math.sin(vx * 0.16 - vz * 0.09 + seedOffset * 2.3) * 0.5 + 0.5;
+        const peakBoost = Math.exp(-Math.pow((vx - 16) / 36, 2)) * 0.45 + Math.exp(-Math.pow((vx + 12) / 28, 2)) * 0.3;
+        const h = env * maxHeight * (0.38 * w1 + 0.36 * w2 + 0.14 * w3 + peakBoost);
+
+        pos.setY(i, h - 0.8);
+        const t = Math.min(1, h / Math.max(1, maxHeight * 0.85));
+        tmpC.copy(baseC).lerp(peakC, t);
+        colors.push(tmpC.r, tmpC.g, tmpC.b);
+      }
+
+      geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geom.computeVertexNormals();
+      const mesh = new THREE.Mesh(
+        geom,
+        new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.96,
+          metalness: 0.02,
+          flatShading: false,
+        })
       );
-      cone.position.set(p.x, p.h / 2 - 1.5, p.z);
-      scene.add(cone);
-    });
+      mesh.position.set(centerX, 0, centerZ);
+      scene.add(mesh);
+    };
+
+    // Midground pine foothills (South-Southeast)
+    buildMountainRange(10, 86, 220, 42, 20, '#4f6b53', '#668268', 1.2);
+    // Distant majestic Unaksan blue-grey granite main ridge (SSE, directly framed by living room window!)
+    buildMountainRange(22, 128, 260, 56, 46, '#627c85', '#95abb5', 2.8);
 
     // Exact 510-3 Cadastral Site Pad
     const siteShape = new THREE.Shape();
