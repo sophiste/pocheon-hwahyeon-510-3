@@ -180,6 +180,24 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
           </div>
         </div>
 
+        {/* Under-100M Ultra-Budget Alternative Comparison Card */}
+        <div className="budget-alt-banner">
+          <div className="budget-alt-left">
+            <span className="alt-tag">1억 이하 초절약 대안</span>
+            <strong>15~16평 공장 표준 모듈러 본채 + 기존 10평 농막 별채 연계 (체감 26평)</strong>
+            <p>
+              본채 15~16평 표준형 모듈러(약 7,200만) + 최소 90평 가분할·인허가·인입(약 2,200만) + 연결 데크(약 400만) · 기존 10평 농막을 손님방·서재로 활용해 정식 주택(전입신고 가능)을 1억 미만으로 구현
+            </p>
+          </div>
+          <div className="budget-alt-right">
+            <span className="alt-price-label">예상 총사업비</span>
+            <strong className="alt-price">약 9,000만 ~ 9,900만 원</strong>
+            <span className="alt-diff">
+              현재 안 대비 약 {formatKrwMan(Math.max(0, result.totalMan - 9500))} 절감
+            </span>
+          </div>
+        </div>
+
         {/* Stacked Category Share Bar */}
         <div className="budget-bar-section">
           <div className="stacked-bar">
