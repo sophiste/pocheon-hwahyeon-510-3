@@ -541,30 +541,30 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       addPine(11.4 + t * 0.65, -6.0 + t * 5.2, 1.15);
     }
 
-    // 3) Lush Pine Forest Hillock directly behind the 10-pyeong Nongmak & hugging the entire West/SW boundary!
+    // 3) Lush Pine Forest Hillock strictly OUTSIDE the West/SW boundary fence (never overlapping the lot or Nongmak!)
     const swMound = new THREE.Mesh(
-      new THREE.ConeGeometry(15.5, 5.2, 9),
+      new THREE.ConeGeometry(9.5, 4.8, 9),
       new THREE.MeshStandardMaterial({ color: '#647350', roughness: 0.96, flatShading: true })
     );
-    swMound.position.set(-13.5, 2.2, 6.0);
-    swMound.scale.set(1.0, 1.0, 2.1);
+    swMound.position.set(-20.5, 2.0, 2.0);
+    swMound.scale.set(0.95, 1.0, 1.85);
+    swMound.rotation.y = 0.38;
     scene.add(swMound);
 
     const nongmakBackPines: [number, number, number][] = [
-      [-12.2, -7.8, 1.55],
-      [-13.5, -4.5, 1.85],
-      [-12.8, -1.2, 1.95],
-      [-14.2, 2.0, 1.75],
-      [-11.8, 5.2, 1.8],
-      [-13.2, 8.8, 1.65],
-      [-9.8, 12.2, 1.7],
-      [-12.0, 15.8, 1.85],
-      [-8.5, 19.2, 1.6],
-      [-10.8, 22.8, 1.75],
-      [-6.5, 25.5, 1.55],
-      [-16.2, -2.5, 1.65],
-      [-16.0, 4.5, 1.7],
-      [-15.5, 11.5, 1.6],
+      [-15.5, -8.5, 1.55],
+      [-14.2, -5.0, 1.8],
+      [-13.2, -1.5, 1.9],
+      [-12.0, 2.0, 1.75],
+      [-10.8, 5.5, 1.8],
+      [-9.6, 9.0, 1.65],
+      [-8.4, 12.5, 1.7],
+      [-7.2, 16.0, 1.85],
+      [-6.0, 19.5, 1.6],
+      [-4.8, 23.0, 1.75],
+      [-17.2, -2.0, 1.65],
+      [-15.5, 4.5, 1.7],
+      [-13.5, 11.5, 1.6],
     ];
     nongmakBackPines.forEach(([px, pz, ps]) => addPine(px, pz, ps));
 
