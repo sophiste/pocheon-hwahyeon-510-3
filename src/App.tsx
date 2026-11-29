@@ -29,6 +29,15 @@ const INITIAL_CONFIG: ViewerConfig = {
   hasOutdoorKitchen: true,
   hasWaterBasin: false,
   windowStyle: 'framed',
+  funOptions: {
+    windowSeat: false,
+    dutchDoor: false,
+    screenPorch: false,
+    sauna: false,
+    firePitGamasot: false,
+    rainwaterTank: false,
+    vinePergola: false,
+  },
   showRoof: true,
   showSightlines: true,
   showBarrierFree: true,
@@ -56,7 +65,8 @@ export const App: React.FC = () => {
     config.hasOutdoorKitchen,
     config.hasWaterBasin,
     config.windowStyle,
-    config.atticMode
+    config.atticMode,
+    config.funOptions
   );
 
   const updateConfig = (patch: Partial<ViewerConfig>) => {

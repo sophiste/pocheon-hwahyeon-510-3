@@ -12,6 +12,23 @@ export type EcoHeatingOption = 'boiler' | 'geothermal' | 'solarHybrid';
 
 export type AtticMode = 'none' | 'ladder' | 'stair';
 
+export interface FunOptions {
+  /** 1. 창가 붙박이 윈도우 시트 (거실/서재 운악산 창가 벤치 + 하부 수납) */
+  windowSeat: boolean;
+  /** 2. 다용도실 뒷문 상하 분리 더치 도어 */
+  dutchDoor: boolean;
+  /** 3. 거실 앞 1.4m 처마 롤 방충망 스크린 포치 */
+  screenPorch: boolean;
+  /** 4. 1평 건식 편백(히노끼) 핀란드/원적외선 사우나 부스 (장모님 픽) */
+  sauna: boolean;
+  /** 5. 야외 가마솥 + 파이어핏(화덕) */
+  firePitGamasot: boolean;
+  /** 6. 지붕 처마 직결 1,000L 빗물 저장 탱크 */
+  rainwaterTank: boolean;
+  /** 7. 야외 주방 포도·등나무 덩굴 파고라 */
+  vinePergola: boolean;
+}
+
 export type ViewMode = '3d' | 'site' | 'floor' | 'split' | 'budget';
 
 export type BudgetGrade = 'economy' | 'standard' | 'premium';
@@ -59,6 +76,8 @@ export interface ViewerConfig {
   hasWaterBasin: boolean;
   /** Window glazing style: 'framed' (insulated waist-wall + glare-free framed windows) vs 'full' (floor-to-ceiling) */
   windowStyle: 'framed' | 'full';
+  /** 7 selectable global rural house fun & practical add-on options */
+  funOptions: FunOptions;
   /** Visibility & inspection toggles */
   showRoof: boolean;
   showSightlines: boolean;

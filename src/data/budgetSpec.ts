@@ -3,6 +3,7 @@ import {
   AtticMode,
   BudgetGrade,
   EcoHeatingOption,
+  FunOptions,
   StructuralOption,
 } from '../types/architecture';
 import {
@@ -72,6 +73,16 @@ const GRADE_MULT: Record<BudgetGrade, number> = {
 
 export const HOUSE_PYEONG = 29.2;
 
+const DEFAULT_FUN_OPTIONS: FunOptions = {
+  windowSeat: false,
+  dutchDoor: false,
+  screenPorch: false,
+  sauna: false,
+  firePitGamasot: false,
+  rainwaterTank: false,
+  vinePergola: false,
+};
+
 export function calculateBudget(
   structure: StructuralOption,
   conversionPyeong: number,
@@ -82,7 +93,8 @@ export function calculateBudget(
   hasOutdoorKitchen = true,
   hasWaterBasin = false,
   windowStyle: 'framed' | 'full' = 'framed',
-  atticMode: AtticMode = hasAttic ? 'stair' : 'none'
+  atticMode: AtticMode = hasAttic ? 'stair' : 'none',
+  funOptions: FunOptions = DEFAULT_FUN_OPTIONS
 ): {
   items: (BudgetItem & { effectiveMan: number; isDiy: boolean; diySavedMan: number })[];
   totalMan: number;
@@ -348,6 +360,84 @@ export function calculateBudget(
       enabled: hasWaterBasin,
       optional: true,
       linkedTo: 'waterBasin',
+    },
+    {
+      id: 'fun-window-seat',
+      category: 'option',
+      name: '① 창가 붙박이 윈도우 시트 (거실·서재 운악산 명당 벤치 + 하부 수납)',
+      unitNote: '남향 창틀 하부 50cm 확장 목공 벤치 + 맞춤 방석 쿠션',
+      amountMan: Math.round(120 * m),
+      diyAmountMan: Math.round(70 * m),
+      diyNote: '목공 시 틀만 잡고 쿠션 온라인 맞춤 시 약 50만 절감',
+      enabled: funOptions.windowSeat,
+      optional: true,
+    },
+    {
+      id: 'fun-dutch-door',
+      category: 'option',
+      name: '② 상하 분리 더치 도어 (다용도실 북측 텃밭 보조출입문)',
+      unitNote: '위쪽만 열어 환기·택배 수령, 아래는 닫아 벌레·손주 안전 확보',
+      amountMan: Math.round(85 * m),
+      diyAmountMan: Math.round(60 * m),
+      diyNote: '기성 더치 도어 직구 납품 시 약 25만 절감',
+      enabled: funOptions.dutchDoor,
+      optional: true,
+    },
+    {
+      id: 'fun-screen-porch',
+      category: 'option',
+      name: '③ 방충망 스크린 포치 (거실 앞 1.4m 깊은 처마 롤 방충망)',
+      unitNote: '여름밤 포천 모기·날벌레 없이 삼겹살·차 마시는 야외 거실',
+      amountMan: Math.round(240 * m),
+      diyAmountMan: Math.round(165 * m),
+      diyNote: '입주 후 지역 샷시/롤방충망 업체 직접 시공 시 약 75만 절감',
+      enabled: funOptions.screenPorch,
+      optional: true,
+    },
+    {
+      id: 'fun-sauna',
+      category: 'option',
+      name: '④ 1평 건식 편백(히노끼) 핀란드/원적외선 사우나 부스 (장모님 픽!)',
+      unitNote: '서재 코너 1~2인용 완제품 부스 (220V 콘센트 직결 · 습기/곰팡이 0%)',
+      amountMan: Math.round(340 * m),
+      diyAmountMan: Math.round(260 * m),
+      diyNote: '국내 편백 사우나 공장 직구(배송·설치 포함) 시 약 80만 절감',
+      enabled: funOptions.sauna,
+      optional: true,
+      tip: '습식 대신 건식 원적외선/핀란드 겸용 부스를 쓰면 결로 걱정 없고 1회 전기료 300~500원 수준',
+    },
+    {
+      id: 'fun-firepit-gamasot',
+      category: 'civil',
+      name: '⑤ 야외 가마솥 걸이 + 파이어핏(불멍 화덕)',
+      unitNote: '야외 주방 옆 내화벽돌 둥근 화덕(고구마·불멍) + 미니 가마솥 아궁이',
+      amountMan: Math.round(180 * m),
+      diyAmountMan: Math.round(95 * m),
+      diyNote: '화덕·가마솥 자재 직구 및 가족 셀프 조적 시 약 85만 절감',
+      enabled: funOptions.firePitGamasot,
+      optional: true,
+    },
+    {
+      id: 'fun-rainwater-tank',
+      category: 'civil',
+      name: '⑥ 지붕 빗물 저장 탱크 (1,000L · 텃밭 물주기 무료)',
+      unitNote: '처마 홈통 여과기 직결 + 하부 밸브(165평 텃밭 관수 수도세 0원)',
+      amountMan: Math.round(75 * m),
+      diyAmountMan: Math.round(45 * m),
+      diyNote: 'PE 빗물탱크 온라인 구매 후 셀프 연결 시 약 30만 절감',
+      enabled: funOptions.rainwaterTank,
+      optional: true,
+    },
+    {
+      id: 'fun-vine-pergola',
+      category: 'civil',
+      name: '⑦ 포도·등나무 덩굴 파고라 (트렐리스 와이어 + 묘목 식재)',
+      unitNote: '야외 주방 파고라에 포도·등나무를 올려 여름 천연 그늘 + 가을 수확',
+      amountMan: Math.round(90 * m),
+      diyAmountMan: Math.round(35 * m),
+      diyNote: '포천 묘목장 직구 + 스테인리스 와이어 셀프 시공 시 약 55만 절감',
+      enabled: funOptions.vinePergola,
+      optional: true,
     },
 
     // === 4. 현장 토목 · 외부 공종 (입주 후 직영/셀프 절감 최상!) ===

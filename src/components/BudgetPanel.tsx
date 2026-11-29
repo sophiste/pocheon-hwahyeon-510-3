@@ -16,7 +16,7 @@ import {
   formatKrwMan,
 } from '../data/budgetSpec';
 import { ARCH_STYLE_SPECS } from '../data/siteSpec';
-import { BudgetGrade, ViewerConfig } from '../types/architecture';
+import { BudgetGrade, FunOptions, ViewerConfig } from '../types/architecture';
 
 interface BudgetPanelProps {
   config: ViewerConfig;
@@ -47,6 +47,16 @@ const ITEM_TOGGLE_KEY: Record<string, keyof BudgetToggleState> = {
   'landscape-fence': 'landscapeFence',
 };
 
+const FUN_ITEM_KEY: Record<string, keyof FunOptions> = {
+  'fun-window-seat': 'windowSeat',
+  'fun-dutch-door': 'dutchDoor',
+  'fun-screen-porch': 'screenPorch',
+  'fun-sauna': 'sauna',
+  'fun-firepit-gamasot': 'firePitGamasot',
+  'fun-rainwater-tank': 'rainwaterTank',
+  'fun-vine-pergola': 'vinePergola',
+};
+
 export const BudgetPanel: React.FC<BudgetPanelProps> = ({
   config,
   budgetState,
@@ -63,10 +73,21 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     config.hasOutdoorKitchen,
     config.hasWaterBasin,
     config.windowStyle,
-    config.atticMode
+    config.atticMode,
+    config.funOptions
   );
 
   const handleToggleItem = (itemId: string) => {
+    const funKey = FUN_ITEM_KEY[itemId];
+    if (funKey) {
+      onUpdateConfig({
+        funOptions: {
+          ...config.funOptions,
+          [funKey]: !config.funOptions[funKey],
+        },
+      });
+      return;
+    }
     if (itemId === 'attic-ladder') {
       onUpdateConfig({ atticMode: config.atticMode === 'ladder' ? 'none' : 'ladder' });
       return;

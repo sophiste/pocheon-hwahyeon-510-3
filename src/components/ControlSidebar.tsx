@@ -221,6 +221,44 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           </button>
         </div>
 
+        <div className="control-row">
+          <div className="control-label">
+            <span>🌍 글로벌 시골집 재미·실용 옵션 (1~7번)</span>
+          </div>
+          <div className="toggle-grid">
+            {(
+              [
+                { key: 'windowSeat', label: '① 윈도우 시트 (+120만)' },
+                { key: 'dutchDoor', label: '② 더치 도어 (+85만)' },
+                { key: 'screenPorch', label: '③ 스크린 포치 (+240만)' },
+                { key: 'sauna', label: '④ 1평 편백 사우나 (+340만)' },
+                { key: 'firePitGamasot', label: '⑤ 가마솥·화덕 (+180만)' },
+                { key: 'rainwaterTank', label: '⑥ 빗물 탱크 1톤 (+75만)' },
+                { key: 'vinePergola', label: '⑦ 포도 덩굴 파고라 (+90만)' },
+              ] as const
+            ).map((item) => {
+              const active = config.funOptions[item.key];
+              return (
+                <button
+                  key={item.key}
+                  className={active ? 'toggle-btn active' : 'toggle-btn'}
+                  onClick={() =>
+                    onUpdateConfig({
+                      funOptions: {
+                        ...config.funOptions,
+                        [item.key]: !active,
+                      },
+                    })
+                  }
+                >
+                  <Sparkles size={12} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="spec-card">
           <div className="spec-card-top">
             <strong>{structInfo.title}</strong>

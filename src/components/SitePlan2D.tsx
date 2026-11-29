@@ -276,13 +276,45 @@ export const SitePlan2D: React.FC<SitePlan2DProps> = ({
         {/* Optional Outdoor Kitchen & BBQ Pergola right beside 10-pyeong Nongmak & courtyard */}
         {config.hasOutdoorKitchen && (
           <g transform={`translate(${config.nongmakPos.x + 4.3}, ${config.nongmakPos.z - 2.2}) rotate(-22.2)`}>
-            <rect x={-1.8} y={-1.35} width={3.6} height={2.7} fill="#fef3c7" fillOpacity="0.85" stroke="#b45309" strokeWidth="0.18" strokeDasharray="0.35 0.2" rx="0.15" />
+            <rect
+              x={-1.8}
+              y={-1.35}
+              width={3.6}
+              height={2.7}
+              fill={config.funOptions.vinePergola ? '#dcfce7' : '#fef3c7'}
+              fillOpacity="0.88"
+              stroke={config.funOptions.vinePergola ? '#15803d' : '#b45309'}
+              strokeWidth="0.18"
+              strokeDasharray="0.35 0.2"
+              rx="0.15"
+            />
             <rect x={-1.55} y={-1.1} width={3.1} height={0.65} fill="#cbd5e1" stroke="#475569" strokeWidth="0.08" />
-            <text x={0} y={0.45} fontSize="0.76" fontWeight="700" fill="#92400e" textAnchor="middle">
-              외부 주방·파고라
+            <text x={0} y={0.45} fontSize="0.76" fontWeight="700" fill={config.funOptions.vinePergola ? '#166534' : '#92400e'} textAnchor="middle">
+              {config.funOptions.vinePergola ? '⑦ 포도덩굴 파고라·주방' : '외부 주방·파고라'}
             </text>
-            <text x={0} y={1.15} fontSize="0.62" fill="#b45309" textAnchor="middle">
-              싱크·바비큐·김장
+            <text x={0} y={1.15} fontSize="0.62" fill={config.funOptions.vinePergola ? '#15803d' : '#b45309'} textAnchor="middle">
+              {config.funOptions.vinePergola ? '천연그늘 · 포도수확 · 바비큐' : '싱크·바비큐·김장'}
+            </text>
+          </g>
+        )}
+
+        {/* Optional Fun Option 5: Outdoor Fire Pit & Gamasot (야외 가마솥 + 파이어핏) */}
+        {config.funOptions.firePitGamasot && (
+          <g transform={`translate(${config.nongmakPos.x + 6.8}, ${config.nongmakPos.z + 1.4})`}>
+            <circle cx={0} cy={0} r={1.25} fill="#ffedd5" stroke="#c2410c" strokeWidth="0.18" />
+            <circle cx={0} cy={0} r={0.55} fill="#f97316" />
+            <text x={0} y={2.1} fontSize="0.72" fontWeight="700" fill="#9a3412" textAnchor="middle">
+              ⑤ 가마솥·화덕(불멍)
+            </text>
+          </g>
+        )}
+
+        {/* Optional Fun Option 6: 1,000L Roof Rainwater Harvesting Tank */}
+        {config.funOptions.rainwaterTank && (
+          <g transform={`translate(${HOUSE_CENTER.x - 7.8}, ${HOUSE_CENTER.z + 1.8})`}>
+            <circle cx={0} cy={0} r={0.85} fill="#bae6fd" stroke="#0369a1" strokeWidth="0.18" />
+            <text x={0} y={1.7} fontSize="0.68" fontWeight="700" fill="#0369a1" textAnchor="middle">
+              ⑥ 빗물탱크(1톤)
             </text>
           </g>
         )}

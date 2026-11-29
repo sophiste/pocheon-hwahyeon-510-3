@@ -214,6 +214,63 @@ export const FloorPlan2D: React.FC<FloorPlan2DProps> = ({ config, onSelectRoom }
           <text x={11.85} y={3.06} fontSize="0.18" fontWeight="700" fill="#4338ca" textAnchor="end">
             월패드(CCTV·보일러)
           </text>
+
+          {/* Optional Fun Option 1: Window Seat (창가 붙박이 벤치) */}
+          {config.funOptions.windowSeat && (
+            <g>
+              <rect x={3.6} y={6.22} width={2.35} height={0.52} rx="0.06" fill="#fde68a" stroke="#b45309" strokeWidth="0.05" />
+              <text x={4.78} y={6.54} fontSize="0.17" fontWeight="700" fill="#78350f" textAnchor="middle">
+                ① 윈도우시트(벤치)
+              </text>
+              <rect x={7.2} y={6.22} width={3.6} height={0.52} rx="0.06" fill="#fde68a" stroke="#b45309" strokeWidth="0.05" />
+              <text x={9.0} y={6.54} fontSize="0.17" fontWeight="700" fill="#78350f" textAnchor="middle">
+                ① 거실 운악산 윈도우시트 (하부수납)
+              </text>
+            </g>
+          )}
+
+          {/* Optional Fun Option 4: 1-Pyeong Dry Hinoki Finnish Sauna Booth */}
+          {config.funOptions.sauna && (
+            <g>
+              <rect x={5.05} y={3.32} width={1.2} height={1.2} rx="0.08" fill="#fed7aa" stroke="#c2410c" strokeWidth="0.06" />
+              <text x={5.65} y={3.85} fontSize="0.17" fontWeight="700" fill="#9a3412" textAnchor="middle">
+                ④ 편백사우나
+              </text>
+              <text x={5.65} y={4.12} fontSize="0.14" fill="#c2410c" textAnchor="middle">
+                (1평 건식)
+              </text>
+            </g>
+          )}
+
+          {/* Optional Fun Option 2: Dutch Door Badge on North Utility Exit */}
+          {config.funOptions.dutchDoor && (
+            <g>
+              <rect x={4.0} y={-0.38} width={1.45} height={0.34} rx="0.06" fill="#dcfce7" stroke="#15803d" strokeWidth="0.04" />
+              <text x={4.72} y={-0.16} fontSize="0.16" fontWeight="700" fill="#166534" textAnchor="middle">
+                ② 더치도어(상하분리)
+              </text>
+            </g>
+          )}
+
+          {/* Optional Fun Option 3: Screen Porch (방충망 야외거실) on South 1.4m Terrace */}
+          {config.funOptions.screenPorch && (
+            <g>
+              <rect
+                x={6.45}
+                y={D + 0.06}
+                width={5.5}
+                height={1.28}
+                fill="#ecfeff"
+                fillOpacity="0.45"
+                stroke="#0891b2"
+                strokeWidth="0.07"
+                strokeDasharray="0.12 0.08"
+              />
+              <text x={9.2} y={D + 0.68} fontSize="0.22" fontWeight="700" fill="#0e7490" textAnchor="middle">
+                ③ 방충망 스크린 포치 (모기 없는 야외 거실)
+              </text>
+            </g>
+          )}
         </g>
 
         {/* Optional Attic Overlay: Folding-Ladder Storage Attic (4.5평) OR Starry Fixed-Stair Attic (5.5평) */}
