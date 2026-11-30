@@ -81,9 +81,11 @@ export const App: React.FC = () => {
 
   const [config, setConfig] = useState<ViewerConfig>(INITIAL_CONFIG);
   const [budgetState, setBudgetState] = useState<BudgetToggleState>(INITIAL_BUDGET_STATE);
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    typeof window !== 'undefined' && window.innerWidth <= 900 ? '3d' : 'split'
-  );
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    if (typeof window === 'undefined') return 'split';
+    const isEasyUrl = new URLSearchParams(window.location.search).get('easy') === '1';
+    return isEasyUrl || window.innerWidth <= 900 ? '3d' : 'split';
+  });
   const [easyMode, setEasyMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('easy') === '1';
@@ -353,7 +355,7 @@ export const App: React.FC = () => {
 
       <div className="workspace">
         <main className={`viewport-area mode-${easyMode && viewMode === 'split' ? '3d' : viewMode}`}>
-          {(viewMode === '3d' || (!easyMode && viewMode === 'split')) && (
+          {(viewMode === '3d' || viewMode === 'split') && (
             <div className="pane pane-3d">
               <Scene3D
                 key={`${activeProject.id}-${activeProject.siteShape}-${activeProject.totalPyeong}-${activeProject.hasExistingNongmak}`}
