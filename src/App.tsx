@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Map, LayoutGrid, Columns, Calculator } from 'lucide-react';
+import { Box, Map, LayoutGrid, Columns, Calculator, SlidersHorizontal, X } from 'lucide-react';
 import { Scene3D } from './components/Scene3D';
 import { SitePlan2D } from './components/SitePlan2D';
 import { FloorPlan2D } from './components/FloorPlan2D';
@@ -50,7 +50,10 @@ const INITIAL_CONFIG: ViewerConfig = {
 export const App: React.FC = () => {
   const [config, setConfig] = useState<ViewerConfig>(INITIAL_CONFIG);
   const [budgetState, setBudgetState] = useState<BudgetToggleState>(INITIAL_BUDGET_STATE);
-  const [viewMode, setViewMode] = useState<ViewMode>('split');
+  const [viewMode, setViewMode] = useState<ViewMode>(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 900 ? '3d' : 'split'
+  );
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('hero');
   const [cameraTrigger, setCameraTrigger] = useState(0);
   const [isPlayingSun, setIsPlayingSun] = useState(false);
@@ -96,9 +99,10 @@ export const App: React.FC = () => {
     }
     setCameraPreset(preset);
     setCameraTrigger((n) => n + 1);
-    if (viewMode === 'site' || viewMode === 'floor') {
+    if (viewMode === 'site' || viewMode === 'floor' || viewMode === 'budget') {
       setViewMode('3d');
     }
+    setMobilePanelOpen(false);
   };
 
   useEffect(() => {
@@ -223,14 +227,50 @@ export const App: React.FC = () => {
           )}
         </main>
 
-        <ControlSidebar
-          config={config}
-          onUpdateConfig={updateConfig}
-          cameraPreset={cameraPreset}
-          onSelectCamera={handleSelectCamera}
-          isPlayingSun={isPlayingSun}
-          onTogglePlaySun={() => setIsPlayingSun((p) => !p)}
-        />
+        {mobilePanelOpen && (
+          <div
+            className="mobile-drawer-backdrop"
+            onClick={() => setMobilePanelOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        <div className={`sidebar-drawer ${mobilePanelOpen ? 'open' : ''}`}>
+          <div className="mobile-drawer-header">
+            <div className="mobile-drawer-handle" />
+            <div className="mobile-drawer-title-row">
+              <strong>설계 옵션 · 스타일 · 카메라</strong>
+              <button
+                type="button"
+                className="mobile-drawer-close"
+                onClick={() => setMobilePanelOpen(false)}
+              >
+                <X size={16} />
+                <span>닫기</span>
+              </button>
+            </div>
+          </div>
+          <ControlSidebar
+            config={config}
+            onUpdateConfig={updateConfig}
+            cameraPreset={cameraPreset}
+            onSelectCamera={handleSelectCamera}
+            isPlayingSun={isPlayingSun}
+            onTogglePlaySun={() => setIsPlayingSun((p) => !p)}
+          />
+        </div>
+
+        {!mobilePanelOpen && (
+          <button
+            type="button"
+            className="mobile-drawer-fab"
+            onClick={() => setMobilePanelOpen(true)}
+            aria-label="설계 옵션 열기"
+          >
+            <SlidersHorizontal size={16} />
+            <span>옵션 · 스타일</span>
+          </button>
+        )}
       </div>
     </div>
   );
