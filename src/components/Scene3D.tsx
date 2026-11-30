@@ -11,6 +11,7 @@ import {
   getSiteXSpanAtZ,
 } from '../data/siteSpec';
 import { CameraPreset, ViewerConfig } from '../types/architecture';
+import { ComputedSiteGeometry } from '../types/project';
 import {
   createAndoConcreteTexture,
   createBoardFormedTexture,
@@ -24,6 +25,8 @@ interface Scene3DProps {
   config: ViewerConfig;
   cameraPreset: CameraPreset;
   cameraTrigger: number;
+  siteGeometry?: ComputedSiteGeometry;
+  hasExistingNongmak?: boolean;
 }
 
 /** Transform house-local point (lx in [-7.1,+7.1], lz in [-3.4,+3.4]) to world [x, y, z] */
@@ -67,7 +70,13 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   config,
   cameraPreset,
   cameraTrigger,
+  siteGeometry,
+  hasExistingNongmak = true,
 }) => {
+  const activePoly = siteGeometry?.polygon ?? SITE_POLYGON;
+  const activeHouseCenter = siteGeometry?.houseCenter ?? HOUSE_CENTER;
+  const activeHouseRotRad = siteGeometry?.houseRotationRad ?? HOUSE_ROTATION_RAD;
+  const isHwahyeonDefault = siteGeometry?.isHwahyeonDefault ?? true;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneObjectsRef = useRef<{
     scene: THREE.Scene;
@@ -282,11 +291,11 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     // Distant majestic Unaksan blue-grey granite main ridge (SSE, directly framed by living room window!)
     buildMountainRange(22, 128, 260, 56, 46, '#627c85', '#95abb5', 2.8);
 
-    // Exact 510-3 Cadastral Site Pad
+    // Dynamic Cadastral Site Pad (exact 510-3 polygon or user-created parcel)
     const siteShape = new THREE.Shape();
-    siteShape.moveTo(SITE_POLYGON[0].x, -SITE_POLYGON[0].z);
-    for (let i = 1; i < SITE_POLYGON.length; i++) {
-      siteShape.lineTo(SITE_POLYGON[i].x, -SITE_POLYGON[i].z);
+    siteShape.moveTo(activePoly[0].x, -activePoly[0].z);
+    for (let i = 1; i < activePoly.length; i++) {
+      siteShape.lineTo(activePoly[i].x, -activePoly[i].z);
     }
     siteShape.closePath();
     const siteGeom = new THREE.ExtrudeGeometry(siteShape, { depth: 0.22, bevelEnabled: false });
@@ -522,6 +531,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     // Completed Modern Grey Zinc Gable-Roofed Nongmak / 쉼터 (10평 = 33㎡ -> 8.5m x 3.9m)
     // Back 8.5m wall sits EXACTLY parallel to West boundary (V0->V5: +22.2°), front 8.5m wall faces ENE toward entry road!
     const nongmakGroup = new THREE.Group();
+    nongmakGroup.visible = hasExistingNongmak;
     const zincWallMat = new THREE.MeshStandardMaterial({ color: '#b4bac2', roughness: 0.62, metalness: 0.15 });
     const zincRoofMat = new THREE.MeshStandardMaterial({ color: '#868e96', roughness: 0.52, metalness: 0.25 });
     const nmBody = new THREE.Mesh(new THREE.BoxGeometry(8.5, 2.55, 3.9), zincWallMat);
@@ -609,13 +619,14 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     outdoorKitchenGroup.rotation.y = 0.38;
     scene.add(outdoorKitchenGroup);
 
-    // Adjacent 4-Story Building (NW) + NE Warehouse
+    // Adjacent 4-Story Building (NW) + NE Warehouse (only for Hwahyeon 510-3 surveyed context)
     const villaBody = new THREE.Mesh(
       new THREE.BoxGeometry(11.5, 12.4, 13.5),
       new THREE.MeshStandardMaterial({ color: '#b5a7a7', roughness: 0.88 })
     );
     villaBody.position.set(-17.7, 6.2, -28.2);
     villaBody.castShadow = true;
+    villaBody.visible = isHwahyeonDefault;
     scene.add(villaBody);
 
     const winMat = new THREE.MeshStandardMaterial({ color: '#4a5568', roughness: 0.35 });
@@ -623,6 +634,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       for (let col = -1; col <= 1; col++) {
         const wSouth = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.25, 0.14), winMat);
         wSouth.position.set(-17.7 + col * 3.1, 2.0 + fl * 2.8, -21.4);
+        wSouth.visible = isHwahyeonDefault;
         scene.add(wSouth);
       }
     }
@@ -633,6 +645,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     );
     warehouse.position.set(17.2, 2.6, -27.5);
     warehouse.castShadow = true;
+    warehouse.visible = isHwahyeonDefault;
     scene.add(warehouse);
 
     // 1) West Large White Industrial Warehouse (directly across West fence behind Nongmak — Photo 1 & Video 00:00)
@@ -643,6 +656,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     westWarehouse.position.set(-23.5, 3.1, -12.5);
     westWarehouse.castShadow = true;
     westWarehouse.receiveShadow = true;
+    westWarehouse.visible = isHwahyeonDefault;
     scene.add(westWarehouse);
 
     // 2) East Raised Earthen Embankment (~1.8m) + Natural Stone Retaining Wall + Wooden Neighbor Cabin (video 00:09~00:15)
@@ -651,6 +665,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     eastSlope.position.set(15.2, 0.92, 4.5);
     eastSlope.rotation.y = -0.14;
     eastSlope.receiveShadow = true;
+    eastSlope.visible = isHwahyeonDefault;
     scene.add(eastSlope);
 
     // Natural boulder retaining wall along base of East embankment
@@ -715,8 +730,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     // Note: in Three.js Y-up, rotating clockwise on SVG (-19.5° in X-Y screen coords where +Y is +Z)
     // corresponds to rotation.y = -HOUSE_ROTATION_RAD = +19.5°!
     const housePivot = new THREE.Group();
-    housePivot.position.set(HOUSE_CENTER.x, 0, HOUSE_CENTER.z);
-    housePivot.rotation.y = -HOUSE_ROTATION_RAD;
+    housePivot.position.set(activeHouseCenter.x, 0, activeHouseCenter.z);
+    housePivot.rotation.y = -activeHouseRotRad;
     scene.add(housePivot);
 
     const hw = HOUSE_SIZE.width;

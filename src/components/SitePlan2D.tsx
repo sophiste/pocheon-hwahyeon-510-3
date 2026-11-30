@@ -6,31 +6,50 @@ import {
   PYEONG_TO_SQM,
   SITE_POLYGON,
   SITE_TOTAL_PYEONG,
-  clipSitePolygonByZ,
   computeSunPosition,
-  getConversionSplitZ,
-  getSiteXSpanAtZ,
 } from '../data/siteSpec';
+import {
+  clipPolygonByZ,
+  getDynamicConversionSplitZ,
+  getDynamicSiteXBoundsAtZ,
+} from '../data/siteTemplates';
 import { ViewerConfig } from '../types/architecture';
+import { ComputedSiteGeometry, RoadSide } from '../types/project';
 
 interface SitePlan2DProps {
   config: ViewerConfig;
   onUpdateConfig: (patch: Partial<ViewerConfig>) => void;
   onJumpToFloor?: () => void;
+  siteGeometry?: ComputedSiteGeometry;
+  projectMeta?: {
+    name: string;
+    address: string;
+    hasExistingNongmak: boolean;
+    roadSide: RoadSide;
+  };
 }
 
 export const SitePlan2D: React.FC<SitePlan2DProps> = ({
   config,
   onUpdateConfig,
   onJumpToFloor,
+  siteGeometry,
+  projectMeta,
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [draggingNongmak, setDraggingNongmak] = useState(false);
 
-  const splitZ = getConversionSplitZ(config.conversionPyeong);
-  const [splitMinX, splitMaxX] = getSiteXSpanAtZ(splitZ);
-  const farmPyeong = Math.round((SITE_TOTAL_PYEONG - config.conversionPyeong) * 10) / 10;
-  const siteSqm = Math.round(config.conversionPyeong * PYEONG_TO_SQM);
+  const activePoly = siteGeometry?.polygon ?? SITE_POLYGON;
+  const totalPyeong = siteGeometry?.totalPyeong ?? SITE_TOTAL_PYEONG;
+  const activeHouseCenter = siteGeometry?.houseCenter ?? HOUSE_CENTER;
+  const activeHouseRotDeg = siteGeometry?.houseRotationDeg ?? HOUSE_ROTATION_DEG;
+  const hasExistingNongmak = projectMeta?.hasExistingNongmak ?? true;
+
+  const effectiveConversionPyeong = Math.min(config.conversionPyeong, Math.max(60, totalPyeong - 20));
+  const splitZ = getDynamicConversionSplitZ(activePoly, effectiveConversionPyeong);
+  const [splitMinX, splitMaxX] = getDynamicSiteXBoundsAtZ(activePoly, splitZ);
+  const farmPyeong = Math.max(0, Math.round((totalPyeong - effectiveConversionPyeong) * 10) / 10);
+  const siteSqm = Math.round(effectiveConversionPyeong * PYEONG_TO_SQM);
   const farmSqm = Math.round(farmPyeong * PYEONG_TO_SQM);
 
   const sun = computeSunPosition(config.season, config.solarHour);
@@ -38,11 +57,11 @@ export const SitePlan2D: React.FC<SitePlan2DProps> = ({
   const sunDirX = Math.sin(sunAzLocalRad);
   const sunDirY = -Math.cos(sunAzLocalRad);
 
-  const sitePointsStr = SITE_POLYGON.map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`).join(' ');
-  const residentialPoly = clipSitePolygonByZ(splitZ, true)
+  const sitePointsStr = activePoly.map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`).join(' ');
+  const residentialPoly = clipPolygonByZ(activePoly, splitZ, true)
     .map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`)
     .join(' ');
-  const farmPoly = clipSitePolygonByZ(splitZ, false)
+  const farmPoly = clipPolygonByZ(activePoly, splitZ, false)
     .map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`)
     .join(' ');
 
@@ -54,8 +73,10 @@ export const SitePlan2D: React.FC<SitePlan2DProps> = ({
     const ctm = svgRef.current.getScreenCTM();
     if (!ctm) return;
     const svgPt = pt.matrixTransform(ctm.inverse());
-    const clampedZ = Math.max(-22.0, Math.min(26.0, svgPt.y));
-    const [minX, maxX] = getSiteXSpanAtZ(clampedZ);
+    const minZ = Math.min(...activePoly.map((p) => p.z)) + 4;
+    const maxZ = Math.max(...activePoly.map((p) => p.z)) - 4;
+    const clampedZ = Math.max(minZ, Math.min(maxZ, svgPt.y));
+    const [minX, maxX] = getDynamicSiteXBoundsAtZ(activePoly, clampedZ);
     const clampedX = Math.max(minX + 2.5, Math.min(maxX - 2.5, svgPt.x));
     onUpdateConfig({
       nongmakPos: {
@@ -71,9 +92,11 @@ export const SitePlan2D: React.FC<SitePlan2DProps> = ({
   return (
     <div className="plan-canvas-wrap">
       <div className="plan-floating-badge">
-        <span>화현리 510-3 실측 배치도 (경계 평행 남동향 19.5° · 운악산 정면)</span>
+        <span>
+          {projectMeta?.name || '화현리 510-3 실측 배치도'} ({totalPyeong}평 · {Math.round(totalPyeong * PYEONG_TO_SQM)}㎡)
+        </span>
         <span className="badge-sub">
-          북측 대지 {config.conversionPyeong}평 ({siteSqm}㎡) · 남측 농지 유지 {farmPyeong}평 ({farmSqm}㎡)
+          북측 대지 {effectiveConversionPyeong}평 ({siteSqm}㎡) · 남측 텃밭/여유 {farmPyeong}평 ({farmSqm}㎡)
         </span>
       </div>
 
@@ -249,29 +272,31 @@ export const SitePlan2D: React.FC<SitePlan2DProps> = ({
           </g>
         ))}
 
-        {/* Completed Modern Grey Zinc Nongmak / 쉼터 (10평 = 33㎡, 3.9m x 8.5m, EXACT -22.2° parallel to West boundary, front facing ENE road!) */}
-        <g
-          className="draggable-nongmak"
-          style={{ cursor: 'grab' }}
-          onPointerDown={(e) => {
-            e.stopPropagation();
-            setDraggingNongmak(true);
-          }}
-          transform={`translate(${config.nongmakPos.x}, ${config.nongmakPos.z}) rotate(-22.2)`}
-        >
-          <rect x={-1.95} y={-4.25} width={3.9} height={8.5} fill="#94a3b8" stroke="#1e293b" strokeWidth="0.24" rx="0.15" />
-          {/* Gable roof ridge line along 8.5m length */}
-          <line x1={0} y1={-4.25} x2={0} y2={4.25} stroke="#334155" strokeWidth="0.14" />
-          {/* Front entry indicator facing ENE road (+X local) */}
-          <line x1={1.95} y1={-1.8} x2={1.95} y2={2.2} stroke="#0ea5e9" strokeWidth="0.28" />
-          <polygon points="2.7,0.2 2.1,-0.25 2.1,0.65" fill="#0f172a" />
-          <text x={0} y={0.2} fontSize="0.86" fontWeight="700" fill="#0f172a" textAnchor="middle" transform="rotate(-90 0 0.2)">
-            완성 농막 (10평)
-          </text>
-          <text x={0} y={5.5} fontSize="0.74" fill="#475569" textAnchor="middle">
-            서측 경계 평행 · 길쪽 정면
-          </text>
-        </g>
+        {/* Completed Modern Grey Zinc Nongmak / 쉼터 (shown when parcel has existing Nongmak) */}
+        {hasExistingNongmak && (
+          <g
+            className="draggable-nongmak"
+            style={{ cursor: 'grab' }}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              setDraggingNongmak(true);
+            }}
+            transform={`translate(${config.nongmakPos.x}, ${config.nongmakPos.z}) rotate(-22.2)`}
+          >
+            <rect x={-1.95} y={-4.25} width={3.9} height={8.5} fill="#94a3b8" stroke="#1e293b" strokeWidth="0.24" rx="0.15" />
+            {/* Gable roof ridge line along 8.5m length */}
+            <line x1={0} y1={-4.25} x2={0} y2={4.25} stroke="#334155" strokeWidth="0.14" />
+            {/* Front entry indicator facing ENE road (+X local) */}
+            <line x1={1.95} y1={-1.8} x2={1.95} y2={2.2} stroke="#0ea5e9" strokeWidth="0.28" />
+            <polygon points="2.7,0.2 2.1,-0.25 2.1,0.65" fill="#0f172a" />
+            <text x={0} y={0.2} fontSize="0.86" fontWeight="700" fill="#0f172a" textAnchor="middle" transform="rotate(-90 0 0.2)">
+              완성 농막 (10평)
+            </text>
+            <text x={0} y={5.5} fontSize="0.74" fill="#475569" textAnchor="middle">
+              서측 경계 평행 · 길쪽 정면
+            </text>
+          </g>
+        )}
 
         {/* Optional Outdoor Kitchen & BBQ Pergola right beside 10-pyeong Nongmak & courtyard */}
         {config.hasOutdoorKitchen && (
@@ -328,8 +353,8 @@ export const SitePlan2D: React.FC<SitePlan2DProps> = ({
           </text>
         </g>
 
-        {/* ROTATED HOUSE GROUP (-19.5° parallel to straight back boundary!) */}
-        <g transform={`translate(${HOUSE_CENTER.x}, ${HOUSE_CENTER.z}) rotate(${HOUSE_ROTATION_DEG})`}>
+        {/* ROTATED HOUSE GROUP (dynamic center & rotation per parcel!) */}
+        <g transform={`translate(${activeHouseCenter.x}, ${activeHouseCenter.z}) rotate(${activeHouseRotDeg})`}>
           {/* Local coords: x in [-hw/2, +hw/2], y in [-hd/2, +hd/2] */}
           {/* Shallow Water Basin OR Zero-Maintenance Basalt Stone Garden in front of Living Room */}
           {config.hasWaterBasin ? (

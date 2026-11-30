@@ -1,17 +1,29 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Map, LayoutGrid, Columns, Calculator, SlidersHorizontal, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Box, Map, LayoutGrid, Columns, Calculator, SlidersHorizontal, X, Database } from 'lucide-react';
 import { Scene3D } from './components/Scene3D';
 import { SitePlan2D } from './components/SitePlan2D';
 import { FloorPlan2D } from './components/FloorPlan2D';
 import { ControlSidebar } from './components/ControlSidebar';
 import { BudgetPanel } from './components/BudgetPanel';
+import { ProjectManagerModal } from './components/ProjectManagerModal';
 import {
   BudgetToggleState,
   INITIAL_BUDGET_STATE,
   calculateBudget,
   formatKrwMan,
 } from './data/budgetSpec';
+import { computeDynamicSite } from './data/siteTemplates';
+import {
+  buildShareUrl,
+  createDefaultHwahyeonProject,
+  deleteProject,
+  fetchProjectById,
+  listProjects,
+  parseSharedProjectFromUrl,
+  saveProject,
+} from './services/projectStore';
 import { CameraPreset, ViewMode, ViewerConfig } from './types/architecture';
+import { RoadSide, SiteProject, SiteShapeType } from './types/project';
 
 const INITIAL_CONFIG: ViewerConfig = {
   northAngleDeg: 0,
@@ -48,6 +60,11 @@ const INITIAL_CONFIG: ViewerConfig = {
 };
 
 export const App: React.FC = () => {
+  const defaultProject = useMemo(() => createDefaultHwahyeonProject(INITIAL_CONFIG), []);
+  const [projects, setProjects] = useState<SiteProject[]>([defaultProject]);
+  const [activeProject, setActiveProject] = useState<SiteProject>(defaultProject);
+  const [projectModalOpen, setProjectModalOpen] = useState(false);
+
   const [config, setConfig] = useState<ViewerConfig>(INITIAL_CONFIG);
   const [budgetState, setBudgetState] = useState<BudgetToggleState>(INITIAL_BUDGET_STATE);
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
@@ -57,6 +74,109 @@ export const App: React.FC = () => {
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('hero');
   const [cameraTrigger, setCameraTrigger] = useState(0);
   const [isPlayingSun, setIsPlayingSun] = useState(false);
+
+  const siteGeometry = useMemo(
+    () => computeDynamicSite(activeProject),
+    [activeProject.siteShape, activeProject.totalPyeong]
+  );
+
+  // Hydrate saved projects from DB (Supabase or LocalStorage) and support shared URL links (?project= or ?p=)
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const saved = await listProjects(defaultProject);
+      if (!mounted) return;
+      setProjects(saved);
+
+      const params = new URLSearchParams(window.location.search);
+      const sharedId = params.get('project');
+      const sharedSnapshot = parseSharedProjectFromUrl();
+      if (sharedSnapshot) {
+        setActiveProject(sharedSnapshot);
+        setConfig({ ...INITIAL_CONFIG, ...sharedSnapshot.config });
+        setBudgetState({ ...INITIAL_BUDGET_STATE, ...sharedSnapshot.budgetState });
+      } else if (sharedId) {
+        const found = await fetchProjectById(sharedId);
+        if (found && mounted) {
+          setActiveProject(found);
+          setConfig({ ...INITIAL_CONFIG, ...found.config });
+          setBudgetState({ ...INITIAL_BUDGET_STATE, ...found.budgetState });
+        }
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [defaultProject]);
+
+  const handleSelectProject = (p: SiteProject) => {
+    setActiveProject(p);
+    setConfig({ ...INITIAL_CONFIG, ...p.config });
+    setBudgetState({ ...INITIAL_BUDGET_STATE, ...p.budgetState });
+  };
+
+  const handleSaveCurrentProject = async () => {
+    const updated: SiteProject = { ...activeProject, config, budgetState };
+    const { project } = await saveProject(updated);
+    setActiveProject(project);
+    const refreshed = await listProjects(defaultProject);
+    setProjects(refreshed);
+  };
+
+  const handleCreateProject = async (draft: {
+    name: string;
+    address: string;
+    region: string;
+    latitude: number;
+    totalPyeong: number;
+    siteShape: SiteShapeType;
+    roadSide: RoadSide;
+    hasExistingNongmak: boolean;
+  }) => {
+    const newId = `site-${Date.now().toString(36)}`;
+    const nextConversion = Math.min(135, Math.max(80, Math.round(draft.totalPyeong * 0.5)));
+    const nextConfig: ViewerConfig = {
+      ...INITIAL_CONFIG,
+      conversionPyeong: nextConversion,
+    };
+    const newProject: SiteProject = {
+      id: newId,
+      name: draft.name,
+      address: draft.address,
+      region: draft.region,
+      latitude: draft.latitude,
+      totalPyeong: draft.totalPyeong,
+      siteShape: draft.siteShape,
+      roadSide: draft.roadSide,
+      hasExistingNongmak: draft.hasExistingNongmak,
+      config: nextConfig,
+      budgetState: INITIAL_BUDGET_STATE,
+      updatedAt: new Date().toISOString(),
+    };
+    const { project } = await saveProject(newProject);
+    setActiveProject(project);
+    setConfig(nextConfig);
+    setBudgetState(INITIAL_BUDGET_STATE);
+    const refreshed = await listProjects(defaultProject);
+    setProjects(refreshed);
+  };
+
+  const handleDeleteProject = async (id: string) => {
+    await deleteProject(id);
+    const refreshed = await listProjects(defaultProject);
+    setProjects(refreshed);
+    if (activeProject.id === id) {
+      handleSelectProject(defaultProject);
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    const currentSnapshot: SiteProject = { ...activeProject, config, budgetState };
+    const shareUrl = buildShareUrl(currentSnapshot);
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+    }
+  };
 
   const liveBudget = calculateBudget(
     config.structure,
@@ -120,11 +240,19 @@ export const App: React.FC = () => {
     <div className="app-shell">
       <header className="top-bar">
         <div className="brand">
-          <div className="brand-mark">510-3</div>
+          <div className="brand-mark">{activeProject.totalPyeong}평</div>
           <div>
-            <h1>포천시 화현면 화현리 510-3 전원주택 건축 뷰어</h1>
-            <p>남향 진입 세로형 300평 · 서측 4층 빌라 차폐 · 단층 29.2평 3-Bay · 안도 다다오 컨셉</p>
+            <h1>{activeProject.name}</h1>
+            <p>{activeProject.address} · {activeProject.region}</p>
           </div>
+          <button
+            type="button"
+            className="project-db-btn"
+            onClick={() => setProjectModalOpen(true)}
+          >
+            <Database size={14} />
+            <span>내 땅 / DB 저장</span>
+          </button>
         </div>
 
         <nav className="view-tabs" aria-label="뷰 모드 선택">
@@ -171,9 +299,12 @@ export const App: React.FC = () => {
           {(viewMode === '3d' || viewMode === 'split') && (
             <div className="pane pane-3d">
               <Scene3D
+                key={`${activeProject.id}-${activeProject.siteShape}-${activeProject.totalPyeong}-${activeProject.hasExistingNongmak}`}
                 config={config}
                 cameraPreset={cameraPreset}
                 cameraTrigger={cameraTrigger}
+                siteGeometry={siteGeometry}
+                hasExistingNongmak={activeProject.hasExistingNongmak}
               />
             </div>
           )}
@@ -184,6 +315,13 @@ export const App: React.FC = () => {
                 config={config}
                 onUpdateConfig={updateConfig}
                 onJumpToFloor={() => setViewMode('floor')}
+                siteGeometry={siteGeometry}
+                projectMeta={{
+                  name: activeProject.name,
+                  address: activeProject.address,
+                  hasExistingNongmak: activeProject.hasExistingNongmak,
+                  roadSide: activeProject.roadSide,
+                }}
               />
             </div>
           )}
@@ -215,6 +353,13 @@ export const App: React.FC = () => {
                   config={config}
                   onUpdateConfig={updateConfig}
                   onJumpToFloor={() => setViewMode('floor')}
+                  siteGeometry={siteGeometry}
+                  projectMeta={{
+                    name: activeProject.name,
+                    address: activeProject.address,
+                    hasExistingNongmak: activeProject.hasExistingNongmak,
+                    roadSide: activeProject.roadSide,
+                  }}
                 />
               </div>
               <div className="pane pane-half">
@@ -272,6 +417,18 @@ export const App: React.FC = () => {
           </button>
         )}
       </div>
+
+      <ProjectManagerModal
+        isOpen={projectModalOpen}
+        projects={projects}
+        activeProject={activeProject}
+        onClose={() => setProjectModalOpen(false)}
+        onSelectProject={handleSelectProject}
+        onCreateProject={handleCreateProject}
+        onSaveCurrent={handleSaveCurrentProject}
+        onDeleteProject={handleDeleteProject}
+        onCopyShareLink={handleCopyShareLink}
+      />
     </div>
   );
 };
