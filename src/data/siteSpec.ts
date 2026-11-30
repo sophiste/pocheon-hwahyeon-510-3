@@ -19,9 +19,9 @@ export const ARCH_STYLE_SPECS: Record<
   }
 > = {
   ando: {
-    shortLabel: '안도 모던',
-    title: '안도 다다오 모던 평지붕 + 수공간',
-    architectRef: '참고 건축가: 안도 다다오(Tadao Ando) · 최욱',
+    shortLabel: '모던 콘크리트',
+    title: '모던 노출 콘크리트 평지붕 + 수공간',
+    architectRef: '양식: 미니멀 모던 · 노출 콘크리트 수평 처마',
     rainSnowRating: '평지붕 방수·드레인 정기 관리 필요',
     costDeltaMan: 0,
     summary: '노출 콘크리트 수평 처마(1.15m)와 상부 천창, 수면 반사로 갤러리 같은 공간감을 연출합니다.',
@@ -31,9 +31,9 @@ export const ARCH_STYLE_SPECS: Record<
     ],
   },
   hanokModern: {
-    shortLabel: '한국 처마',
-    title: '현대 한국식 깊은 처마(1.45m) + 툇마루',
-    architectRef: '참고 건축가: 조정구(구가도시건축) · 승효상(이로재) · 황두진',
+    shortLabel: '모던 한옥',
+    title: '모던 한국식 깊은 처마(1.45m) + 툇마루',
+    architectRef: '양식: 현대 한국 건축 · 박공 경사지붕 & 깊은 처마',
     rainSnowRating: '운악산 집중호우·폭설 배수 최상 (누수 리스크 최소)',
     costDeltaMan: -1400,
     summary: '박공 경사지붕과 1.45m 깊은 목재 처마·툇마루로 비 오는 날에도 창문을 열고 산을 바라볼 수 있습니다.',
@@ -57,7 +57,7 @@ export const ARCH_STYLE_SPECS: Record<
   geniusPavilion: {
     shortLabel: '징크 파빌리온',
     title: '징크 파빌리온 (본채+별채 연계 실속형)',
-    architectRef: '참고 컨셉: 글렌 머컷(징크의 시학) · 호주식 투 파빌리온',
+    architectRef: '양식: 모던 징크 외장 · 투 파빌리온(본채+별채 연계)',
     rainSnowRating: '외쪽지붕 배수 최상 + 현무암 빗물정원(동파 0%)',
     costDeltaMan: -6200,
     summary: '기존 10평 그레이 징크 농막과 동일한 세로 골 징크로 본채를 통일하고, 검은 스틸 회랑 처마로 두 동을 하나의 작품처럼 연결합니다.',
@@ -67,9 +67,9 @@ export const ARCH_STYLE_SPECS: Record<
     ],
   },
   yooCourtyard: {
-    shortLabel: '유현준 중정',
-    title: '유현준식 분동·벽돌 담장 + 중정 회랑 하우스',
-    architectRef: '참고 건축가: 유현준 (공간의 위계 · 외부 거실)',
+    shortLabel: '적벽돌 중정',
+    title: '적벽돌 중정 하우스 (분동 · 회랑 · 외부 거실)',
+    architectRef: '양식: 한국형 벽돌 중정 · 회랑 지붕 & 프라이빗 마당',
     rainSnowRating: '파라펫 지붕 + 지붕 있는 중정 회랑(비 안 맞고 농막 이동)',
     costDeltaMan: -800,
     summary: '따뜻한 적벽돌 외장과 서측 벽돌 담장으로 창고 시선을 완벽히 끊고, 본채와 10평 농막을 회랑 지붕으로 연결해 아늑한 외부 거실을 만듭니다.',
@@ -79,9 +79,9 @@ export const ARCH_STYLE_SPECS: Record<
     ],
   },
   localApt: {
-    shortLabel: '동네 아파트형',
-    title: '실속 동네 건축가 (판상형 아파트 감성 · 파벽돌)',
-    architectRef: '참고 컨셉: 국내 표준 전원주택 · 하자 최소화 실속형',
+    shortLabel: '실속 박공형',
+    title: '실속 박공 파벽돌 (표준 전원주택 · 하자 최소화)',
+    architectRef: '양식: 국내 표준 박공지붕 · 실용 평면 & 유지관리 최적화',
     rainSnowRating: '아스팔트 슁글 박공지붕 (시공 용이·유지보수 간편)',
     costDeltaMan: -3600,
     summary: '어르신께 가장 익숙한 아파트식 실용 구조에 붉은/회색 파벽돌·박공지붕·흰색 창호를 적용해 공사비와 시공 리스크를 최소화합니다.',
@@ -354,7 +354,7 @@ export const ROOMS: RoomSpec[] = [
     floorMaterial: '오크 원목마루 (노출 콘크리트 벽면)',
     features: [
       '북측 노출 콘크리트 벽면 상부 천창(Skylight) 자연광 연출',
-      '안도 다다오식 빛의 그라데이션이 흐르는 동선',
+      '상부 천창을 따라 자연광 그라데이션이 흐르는 갤러리 동선',
       '전 구간 벽면 연속 매립형 안전 손잡이',
     ],
     barrierFreeNote: '유효폭 확보 및 전 구간 단차 0mm 연속 바닥',
@@ -414,7 +414,7 @@ export const ROOMS: RoomSpec[] = [
     color: '#d6e4e5',
     floorMaterial: '현무암 논슬립 석재 타일',
     features: [
-      '북동측 진입로에서 안도 콘크리트 진입 벽체를 따라 꺾여 들어오는 출입 동선',
+      '북동측 진입로에서 노출 콘크리트 진입 벽체를 따라 꺾여 들어오는 출입 동선',
       '포천 영하 15℃ 한파 대응 이중 유리 방풍실(썬룸·온실 겸용)',
       '1:12 완만 콘크리트 경사로와 단차 0mm 직결',
     ],
@@ -458,7 +458,7 @@ export const STRUCTURE_COMPARISON: Record<
   },
   option2: {
     title: '2안: 철근콘크리트(노출 콘크리트) + 실내 원목',
-    subtitle: '안도 다다오 원형 디자인 구현 중심',
+    subtitle: '미니멀 노출 콘크리트 조형미 구현 중심',
     badge: '디자인 원형 구현',
     wallSpec: '철근콘크리트(RC) 제치장 노출 콘크리트(폼타이 콘) + 고성능 내단열 + 실내 오크 원목',
     insulation: '중단열 또는 고성능 경질우레탄/페놀폼 내단열 + 열교차단재 필수 적용',
@@ -466,7 +466,7 @@ export const STRUCTURE_COMPARISON: Record<
     atticCostAdd: '+ 약 3,000 ~ 4,800만 원 (별자리 다락방 + 경사 천창)',
     constructionPeriod: '약 6 ~ 8개월',
     pros: [
-      '안도 다다오 고유의 폼타이 매트릭스와 1.15m 캔틸레버 처마를 원형 그대로 구현',
+      '노출 콘크리트 고유의 폼타이 매트릭스와 1.15m 캔틸레버 처마를 깔끔하게 구현',
       '북서측 4층 건물·북동측 창고 소음을 압도적으로 차단하는 차음 성능',
       '외부 노출 콘크리트의 차가움과 실내 원목의 따뜻함이 이루는 극적 대비',
     ],

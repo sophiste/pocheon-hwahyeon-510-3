@@ -1415,7 +1415,7 @@ export const Scene3D: React.FC<Scene3DProps> = ({
       ) : (
         <div className="scene3d-hud">
         <div className="hud-pill">
-          <strong>3D 안도 다다오 뷰어 (경계 평행 남동향 19.5° · 운악산 정면)</strong>
+          <strong>3D 전원주택 건축 뷰어 (남향 배치 · 사계절 실시간 일조)</strong>
           <span>
             {config.nightMode
               ? '포천 화현면 야간 별자리 모드 ★'

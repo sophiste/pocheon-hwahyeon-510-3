@@ -352,7 +352,7 @@ export function calculateBudget(
     {
       id: 'water-basin',
       category: 'option',
-      name: '안도 다다오 얕은 수공간(연못) — 선택 옵션',
+      name: '모던 얕은 수공간(반사 연못) — 선택 옵션',
       unitNote: '기본 제외(현무암 자갈·디딤석 정원 적용) · 모기/청소/동파 부담 없는 실용 마당 권장',
       amountMan: Math.round(820 * m),
       diyAmountMan: Math.round(250 * m),
