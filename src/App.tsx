@@ -1,5 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Map, LayoutGrid, Columns, Calculator, SlidersHorizontal, X, Database } from 'lucide-react';
+import {
+  Box,
+  Map,
+  LayoutGrid,
+  Columns,
+  Calculator,
+  SlidersHorizontal,
+  X,
+  Database,
+  Heart,
+  Play,
+  Pause,
+  Eye,
+  Settings,
+} from 'lucide-react';
 import { Scene3D } from './components/Scene3D';
 import { SitePlan2D } from './components/SitePlan2D';
 import { FloorPlan2D } from './components/FloorPlan2D';
@@ -70,6 +84,14 @@ export const App: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
     typeof window !== 'undefined' && window.innerWidth <= 900 ? '3d' : 'split'
   );
+  const [easyMode, setEasyMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('easy') === '1';
+  });
+  const [autoTour, setAutoTour] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('easy') === '1';
+  });
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('hero');
   const [cameraTrigger, setCameraTrigger] = useState(0);
@@ -170,12 +192,26 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleCopyShareLink = async () => {
+  const handleCopyShareLink = async (forParents = false) => {
     const currentSnapshot: SiteProject = { ...activeProject, config, budgetState };
-    const shareUrl = buildShareUrl(currentSnapshot);
+    const shareUrl = buildShareUrl(currentSnapshot, forParents);
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(shareUrl);
     }
+  };
+
+  const enterEasyMode = () => {
+    setEasyMode(true);
+    setViewMode('3d');
+    setCameraPreset('hero');
+    setCameraTrigger((n) => n + 1);
+    setAutoTour(true);
+    setMobilePanelOpen(false);
+  };
+
+  const exitEasyMode = () => {
+    setEasyMode(false);
+    setAutoTour(false);
   };
 
   const liveBudget = calculateBudget(
@@ -237,23 +273,43 @@ export const App: React.FC = () => {
   }, [isPlayingSun]);
 
   return (
-    <div className="app-shell">
-      <header className="top-bar">
-        <div className="brand">
-          <div className="brand-mark">{activeProject.totalPyeong}평</div>
-          <div>
-            <h1>{activeProject.name}</h1>
-            <p>{activeProject.address} · {activeProject.region}</p>
+    <div className={`app-shell ${easyMode ? 'is-easy-mode' : ''}`}>
+      {easyMode ? (
+        <header className="easy-top-bar">
+          <div className="easy-brand">
+            <strong>{activeProject.name}</strong>
+            <span className="easy-budget-pill">예상 총액 {formatKrwMan(liveBudget.totalMan)}</span>
           </div>
-          <button
-            type="button"
-            className="project-db-btn"
-            onClick={() => setProjectModalOpen(true)}
-          >
-            <Database size={14} />
-            <span>내 땅 / DB 저장</span>
+          <button type="button" className="easy-exit-btn" onClick={exitEasyMode}>
+            <Settings size={15} />
+            <span>상세 편집</span>
           </button>
-        </div>
+        </header>
+      ) : (
+        <header className="top-bar">
+          <div className="brand">
+            <div className="brand-mark">{activeProject.totalPyeong}평</div>
+            <div>
+              <h1>{activeProject.name}</h1>
+              <p>{activeProject.address} · {activeProject.region}</p>
+            </div>
+            <button
+              type="button"
+              className="project-db-btn"
+              onClick={() => setProjectModalOpen(true)}
+            >
+              <Database size={14} />
+              <span>내 땅 / DB</span>
+            </button>
+            <button
+              type="button"
+              className="easy-mode-launch-btn"
+              onClick={enterEasyMode}
+            >
+              <Heart size={13} />
+              <span>부모님 간편 보기</span>
+            </button>
+          </div>
 
         <nav className="view-tabs" aria-label="뷰 모드 선택">
           <button
@@ -293,10 +349,11 @@ export const App: React.FC = () => {
           </button>
         </nav>
       </header>
+      )}
 
       <div className="workspace">
-        <main className={`viewport-area mode-${viewMode}`}>
-          {(viewMode === '3d' || viewMode === 'split') && (
+        <main className={`viewport-area mode-${easyMode && viewMode === 'split' ? '3d' : viewMode}`}>
+          {(viewMode === '3d' || (!easyMode && viewMode === 'split')) && (
             <div className="pane pane-3d">
               <Scene3D
                 key={`${activeProject.id}-${activeProject.siteShape}-${activeProject.totalPyeong}-${activeProject.hasExistingNongmak}`}
@@ -305,6 +362,8 @@ export const App: React.FC = () => {
                 cameraTrigger={cameraTrigger}
                 siteGeometry={siteGeometry}
                 hasExistingNongmak={activeProject.hasExistingNongmak}
+                autoTour={easyMode && autoTour && viewMode === '3d' && cameraPreset === 'hero'}
+                easyMode={easyMode}
               />
             </div>
           )}
@@ -346,7 +405,7 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {viewMode === 'split' && (
+          {!easyMode && viewMode === 'split' && (
             <div className="pane-split-right">
               <div className="pane pane-half">
                 <SitePlan2D
@@ -372,7 +431,7 @@ export const App: React.FC = () => {
           )}
         </main>
 
-        {mobilePanelOpen && (
+        {!easyMode && mobilePanelOpen && (
           <div
             className="mobile-drawer-backdrop"
             onClick={() => setMobilePanelOpen(false)}
@@ -380,32 +439,34 @@ export const App: React.FC = () => {
           />
         )}
 
-        <div className={`sidebar-drawer ${mobilePanelOpen ? 'open' : ''}`}>
-          <div className="mobile-drawer-header">
-            <div className="mobile-drawer-handle" />
-            <div className="mobile-drawer-title-row">
-              <strong>설계 옵션 · 스타일 · 카메라</strong>
-              <button
-                type="button"
-                className="mobile-drawer-close"
-                onClick={() => setMobilePanelOpen(false)}
-              >
-                <X size={16} />
-                <span>닫기</span>
-              </button>
+        {!easyMode && (
+          <div className={`sidebar-drawer ${mobilePanelOpen ? 'open' : ''}`}>
+            <div className="mobile-drawer-header">
+              <div className="mobile-drawer-handle" />
+              <div className="mobile-drawer-title-row">
+                <strong>설계 옵션 · 스타일 · 카메라</strong>
+                <button
+                  type="button"
+                  className="mobile-drawer-close"
+                  onClick={() => setMobilePanelOpen(false)}
+                >
+                  <X size={16} />
+                  <span>닫기</span>
+                </button>
+              </div>
             </div>
+            <ControlSidebar
+              config={config}
+              onUpdateConfig={updateConfig}
+              cameraPreset={cameraPreset}
+              onSelectCamera={handleSelectCamera}
+              isPlayingSun={isPlayingSun}
+              onTogglePlaySun={() => setIsPlayingSun((p) => !p)}
+            />
           </div>
-          <ControlSidebar
-            config={config}
-            onUpdateConfig={updateConfig}
-            cameraPreset={cameraPreset}
-            onSelectCamera={handleSelectCamera}
-            isPlayingSun={isPlayingSun}
-            onTogglePlaySun={() => setIsPlayingSun((p) => !p)}
-          />
-        </div>
+        )}
 
-        {!mobilePanelOpen && (
+        {!easyMode && !mobilePanelOpen && (
           <button
             type="button"
             className="mobile-drawer-fab"
@@ -417,6 +478,63 @@ export const App: React.FC = () => {
           </button>
         )}
       </div>
+
+      {easyMode && (
+        <nav className="easy-bottom-dock" aria-label="부모님 간편 구경 메뉴">
+          <button
+            type="button"
+            className={viewMode === '3d' && cameraPreset === 'hero' ? 'active' : ''}
+            onClick={() => {
+              if (viewMode === '3d' && cameraPreset === 'hero') {
+                setAutoTour((t) => !t);
+              } else {
+                setViewMode('3d');
+                setCameraPreset('hero');
+                setCameraTrigger((n) => n + 1);
+                setAutoTour(true);
+              }
+            }}
+          >
+            {viewMode === '3d' && cameraPreset === 'hero' && autoTour ? <Pause size={20} /> : <Play size={20} />}
+            <span>{viewMode === '3d' && cameraPreset === 'hero' && autoTour ? '구경 일시정지' : '집 겉모습 투어'}</span>
+          </button>
+          <button
+            type="button"
+            className={viewMode === '3d' && cameraPreset === 'livingView' ? 'active' : ''}
+            onClick={() => {
+              setViewMode('3d');
+              setAutoTour(false);
+              setCameraPreset('livingView');
+              setCameraTrigger((n) => n + 1);
+            }}
+          >
+            <Eye size={20} />
+            <span>거실에서 본 산</span>
+          </button>
+          <button
+            type="button"
+            className={viewMode === 'floor' ? 'active' : ''}
+            onClick={() => {
+              setAutoTour(false);
+              setViewMode('floor');
+            }}
+          >
+            <LayoutGrid size={20} />
+            <span>방 구조 크게</span>
+          </button>
+          <button
+            type="button"
+            className={viewMode === 'budget' ? 'active' : ''}
+            onClick={() => {
+              setAutoTour(false);
+              setViewMode('budget');
+            }}
+          >
+            <Calculator size={20} />
+            <span>총 예상 비용</span>
+          </button>
+        </nav>
+      )}
 
       <ProjectManagerModal
         isOpen={projectModalOpen}

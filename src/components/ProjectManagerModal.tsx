@@ -22,7 +22,7 @@ interface ProjectManagerModalProps {
   }) => Promise<void>;
   onSaveCurrent: () => Promise<void>;
   onDeleteProject: (id: string) => Promise<void>;
-  onCopyShareLink: () => Promise<void>;
+  onCopyShareLink: (easyMode?: boolean) => Promise<void>;
 }
 
 export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
@@ -61,9 +61,13 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
     flash(isCloudDbEnabled ? '클라우드 DB에 저장되었습니다!' : '내 브라우저 DB에 저장되었습니다!');
   };
 
-  const handleShare = async () => {
-    await onCopyShareLink();
-    flash('공유 링크가 복사되었습니다! 카톡에 붙여넣어 보세요.');
+  const handleShare = async (easyMode = false) => {
+    await onCopyShareLink(easyMode);
+    flash(
+      easyMode
+        ? '부모님용 간편 링크가 복사되었습니다! 카톡에 바로 보내보세요.'
+        : '공유 링크가 복사되었습니다! 카톡에 붙여넣어 보세요.'
+    );
   };
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
@@ -151,9 +155,13 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                   <Save size={14} />
                   <span>현재 상태 저장</span>
                 </button>
-                <button type="button" className="btn-outline" onClick={handleShare}>
+                <button type="button" className="btn-outline" onClick={() => handleShare(false)}>
                   <Share2 size={14} />
                   <span>링크 복사</span>
+                </button>
+                <button type="button" className="btn-warm" onClick={() => handleShare(true)}>
+                  <Share2 size={14} />
+                  <span>부모님용 간편 링크</span>
                 </button>
               </div>
             </div>

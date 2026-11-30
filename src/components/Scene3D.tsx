@@ -27,6 +27,8 @@ interface Scene3DProps {
   cameraTrigger: number;
   siteGeometry?: ComputedSiteGeometry;
   hasExistingNongmak?: boolean;
+  autoTour?: boolean;
+  easyMode?: boolean;
 }
 
 /** Transform house-local point (lx in [-7.1,+7.1], lz in [-3.4,+3.4]) to world [x, y, z] */
@@ -72,6 +74,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   cameraTrigger,
   siteGeometry,
   hasExistingNongmak = true,
+  autoTour = false,
+  easyMode = false,
 }) => {
   const activePoly = siteGeometry?.polygon ?? SITE_POLYGON;
   const activeHouseCenter = siteGeometry?.houseCenter ?? HOUSE_CENTER;
@@ -1379,6 +1383,13 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   useEffect(() => {
     const objs = sceneObjectsRef.current;
     if (!objs) return;
+    objs.controls.autoRotate = Boolean(autoTour);
+    objs.controls.autoRotateSpeed = 0.85;
+  }, [autoTour]);
+
+  useEffect(() => {
+    const objs = sceneObjectsRef.current;
+    if (!objs) return;
     const preset = CAMERA_PRESETS[cameraPreset];
     objs.camera.position.set(...preset.pos);
     objs.controls.target.set(...preset.target);
@@ -1393,7 +1404,16 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   return (
     <div className="scene3d-wrap">
       <div ref={containerRef} className="scene3d-canvas" />
-      <div className="scene3d-hud">
+      {easyMode ? (
+        <div className="easy-scene-caption">
+          {cameraPreset === 'livingView'
+            ? '🪟 거실 소파에 앉아 남쪽 운악산을 바라본 실제 시선입니다'
+            : autoTour
+              ? '🏠 집 주변을 천천히 한 바퀴 자동 구경 중입니다'
+              : '🏠 손가락으로 화면을 밀어 집 주변을 자유롭게 돌려보세요'}
+        </div>
+      ) : (
+        <div className="scene3d-hud">
         <div className="hud-pill">
           <strong>3D 안도 다다오 뷰어 (경계 평행 남동향 19.5° · 운악산 정면)</strong>
           <span>
@@ -1403,7 +1423,8 @@ export const Scene3D: React.FC<Scene3DProps> = ({
           </span>
         </div>
         <div className="hud-hint">드래그: 회전 · 우클릭: 이동 · 스크롤: 줌</div>
-      </div>
+        </div>
+      )}
     </div>
   );
 };

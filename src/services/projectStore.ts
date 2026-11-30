@@ -192,9 +192,12 @@ export async function fetchProjectById(projectId: string): Promise<SiteProject |
 }
 
 /** Encode a compact project snapshot into a URL-safe string for zero-backend KakaoTalk sharing */
-export function buildShareUrl(project: SiteProject): string {
+export function buildShareUrl(project: SiteProject, easyMode = false): string {
   const url = new URL(window.location.href);
   url.search = '';
+  if (easyMode) {
+    url.searchParams.set('easy', '1');
+  }
   if (isCloudDbEnabled) {
     url.searchParams.set('project', project.id);
     return url.toString();
