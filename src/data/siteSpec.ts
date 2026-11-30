@@ -55,9 +55,9 @@ export const ARCH_STYLE_SPECS: Record<
     ],
   },
   geniusPavilion: {
-    shortLabel: '★천재 해법',
-    title: '〈운악산 두 개의 파빌리온〉 초저예산 건축상급',
-    architectRef: '영감: 글렌 머컷(징크의 시학) + 아라베나 + 유현준',
+    shortLabel: '징크 파빌리온',
+    title: '징크 파빌리온 (본채+별채 연계 실속형)',
+    architectRef: '참고 컨셉: 글렌 머컷(징크의 시학) · 호주식 투 파빌리온',
     rainSnowRating: '외쪽지붕 배수 최상 + 현무암 빗물정원(동파 0%)',
     costDeltaMan: -6200,
     summary: '기존 10평 그레이 징크 농막과 동일한 세로 골 징크로 본채를 통일하고, 검은 스틸 회랑 처마로 두 동을 하나의 작품처럼 연결합니다.',
